@@ -12,7 +12,7 @@ class PublicationAdmin(admin.ModelAdmin):
     # Bach t'filtrer b'l'user wla date
     list_filter = ('utilisateur', 'date_creation')
     # Bach t'chercher b'titre wla description
-    search_fields = ('titre', 'description')
+    search_fields = ('titre','description')
 
 @admin.register(Commentaire)
 class CommentaireAdmin(admin.ModelAdmin):
