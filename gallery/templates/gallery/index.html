@@ -1,26 +1,22 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pinterest Clone - Test</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+{% extends 'gallery/base.html' %}
+
+{% block title %}Accueil - Pinterest Clone{% endblock %}
+
+{% block content %}
     <style>
         .glow-border {
-            /* Hna ghadi t-appliquer l'couleur dominante mn Django */
+            /* L'couleur dominante kat-t-injecta mn Django f'l'variable */
             box-shadow: 0 0 20px -5px var(--glow-color);
             border: 2px solid var(--glow-color);
         }
     </style>
-</head>
 
-<body class="bg-gray-100 min-h-screen p-10">
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-5">
 
         {% for post in posts %}
+
         <div class="max-w-sm rounded-3xl overflow-hidden bg-white p-4 transition-all duration-500 hover:scale-105"
-             style="--glow-color: {{ post.couleur_dominante|default:'#ff4757' }};">
+             style="--glow-color: {{ post.css_color }};">
 
             <div class="glow-border rounded-2xl overflow-hidden">
                 <img class="w-full h-80 object-cover"
@@ -28,16 +24,23 @@
                      alt="{{ post.titre }}">
             </div>
 
-            <div class="pt-4 px-2">
-                <h2 class="text-xl font-bold text-gray-800">{{ post.titre }}</h2>
-                <p class="text-gray-500 text-sm mt-1">{{ post.description }}</p>
+            <div class="pt-4 px-2 flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">{{ post.titre }}</h2>
+                    <p class="text-gray-500 text-sm mt-1">{{ post.description }}</p>
+                </div>
+
+                <div class="cursor-pointer text-gray-400 hover:text-red-500 transition-colors duration-300">
+                    <i class="fa-solid fa-heart text-2xl"></i>
+                </div>
             </div>
         </div>
+
         {% empty %}
-        <p>Ba9i ma-uploadiyti 7ta tswira f'l'Admin! 🚀</p>
+        <div class="col-span-3 text-center text-gray-500 py-10">
+            <p class="text-2xl">rien 🚀</p>
+        </div>
         {% endfor %}
 
     </div>
-
-</body>
-</html>
+{% endblock %}

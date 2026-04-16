@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Tag, Publication, Commentaire # Importeri les modèles dyalk
+from .models import Tag, Publication, Commentaire
 
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
@@ -7,12 +7,10 @@ class TagAdmin(admin.ModelAdmin):
 
 @admin.register(Publication)
 class PublicationAdmin(admin.ModelAdmin):
-    # Chno bghiti yban f la liste (kima f'l'Atelier page 3)
+
     list_display = ('titre', 'utilisateur', 'date_creation', 'couleur_dominante')
-    # Bach t'filtrer b'l'user wla date
-    list_filter = ('utilisateur', 'date_creation')
-    # Bach t'chercher b'titre wla description
-    search_fields = ('titre', 'description')
+    list_filter = ('utilisateur', 'date_creation','couleur_dominante')
+    search_fields = ('titre','description')
 
 @admin.register(Commentaire)
 class CommentaireAdmin(admin.ModelAdmin):
