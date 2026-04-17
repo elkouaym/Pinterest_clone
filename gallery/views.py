@@ -1,10 +1,10 @@
 from django.shortcuts import render
 
+from .models import Publication
+
 def test_view(request):
-    # Ghadi nsifto wa7d l'couleur test (limounia maslan)
-    # Had l'couleur hiya li ghat-appliquer f'l'Glow d l'index.html
+    tous_les_posts = Publication.objects.all().order_by('-date_creation')
     context = {
-        'couleur': '#ff4757',
-        'titre': 'Pinterest Clone Test'
+        'posts': tous_les_posts,
     }
     return render(request, 'gallery/index.html', context)

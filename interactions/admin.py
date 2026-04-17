@@ -11,7 +11,6 @@ class AbonnementAdmin(admin.ModelAdmin):
 # 2. Configuration dyal Notification
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):
-    # 'est_lue' ghat-ban b7al icône (✅ awla ❌)
     list_display = ('utilisateur', 'type', 'est_lue', 'date_creation')
     list_filter = ('type', 'est_lue', 'date_creation')
     search_fields = ('utilisateur__username',)
@@ -23,5 +22,5 @@ class AlbumAdmin(admin.ModelAdmin):
     list_filter = ('date_creation', 'utilisateur')
     search_fields = ('titre', 'utilisateur__username')
 
-    # Hadi l'innovation f l'admin: kat-red ManyToMany sahel f l'utilisation
+   
     filter_horizontal = ('publications',)
