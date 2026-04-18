@@ -1,0 +1,70 @@
+{% extends 'gallery/base.html' %}
+
+{% block title %}{{ post.titre }} - Pinterest Clone{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto mt-8 bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row min-h-[600px]">
+
+    <div class="md:w-1/2 bg-gray-100 flex items-center justify-center p-4">
+        <img src="{{ post.image.url }}" alt="{{ post.titre }}" class="max-h-[800px] w-auto rounded-2xl shadow-md object-contain">
+    </div>
+
+    <div class="md:w-1/2 p-8 flex flex-col h-full">
+
+        <div class="border-b pb-4 mb-4">
+            <h1 class="text-3xl font-bold text-gray-800">{{ post.titre }}</h1>
+            <p class="text-gray-600 mt-2">{{ post.description }}</p>
+            <div class="flex items-center gap-3 mt-4">
+                <div class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold">
+                    {{ post.utilisateur.username|make_list|first|upper }}
+                </div>
+                <span class="font-semibold text-gray-700">{{ post.utilisateur.username }}</span>
+            </div>
+
+            {% if request.user == post.utilisateur %}
+            <div class="mt-6 flex gap-3">
+                <a href="{% url 'modifier_publication' post.pk %}" class="px-5 py-2 bg-blue-50 text-blue-600 text-sm font-bold rounded-full hover:bg-blue-100 transition shadow-sm border border-blue-100">
+                    <i class="fa-solid fa-pen mr-2"></i> Modifier
+                </a>
+
+                <form action="{% url 'supprimer_publication' post.pk %}" method="POST" onsubmit="return confirm('Wach m-t2kked bghiti t-msa7 had l\'épingle ?');">
+                    {% csrf_token %}
+                    <button type="submit" class="px-5 py-2 bg-red-50 text-red-600 text-sm font-bold rounded-full hover:bg-red-100 transition shadow-sm border border-red-100">
+                        <i class="fa-solid fa-trash mr-2"></i> Supprimer
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+            </div>
+
+        <div class="flex-1 overflow-y-auto pr-2 mb-4 space-y-4">
+            <h2 class="text-lg font-bold text-gray-800">Commentaires ({{ commentaires.count }})</h2>
+
+            {% for commentaire in commentaires %}
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0 flex items-center justify-center text-gray-600 text-xs font-bold">
+                        {{ commentaire.utilisateur.username|make_list|first|upper }}
+                    </div>
+                    <div class="bg-gray-50 rounded-2xl px-4 py-2 flex-1">
+                        <p class="text-xs font-bold text-gray-700">{{ commentaire.utilisateur.username }}</p>
+                        <p class="text-sm text-gray-600 mt-1">{{ commentaire.contenu }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-gray-400 text-sm italic text-center mt-10">Soyez le premier à commenter !</p>
+            {% endfor %}
+        </div>
+
+        <div class="border-t pt-4 mt-auto">
+            <form action="#" method="POST" class="flex gap-2 relative">
+                <input type="text" name="contenu" placeholder="Ajouter un commentaire..."
+                       class="w-full bg-gray-100 rounded-full py-3 px-5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                <button type="submit" class="absolute right-2 top-1.5 w-9 h-9 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
