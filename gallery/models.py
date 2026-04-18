@@ -1,7 +1,9 @@
+import requests
 import math
 from django.db import models
 from django.conf import settings
 from colorthief import ColorThief
+
 
 
 # 1. Algorithme d'Intelligence des Couleurs
@@ -89,6 +91,44 @@ class Publication(models.Model):
 
         # Sauvegarde finale dans la DB
         super().save(*args, **kwargs)
+
+    def generer_tags_ia(self):
+        print("\n====== 🤖 DEBUG IA COMMENCE ======")
+        try:
+            api_key = 'acc_eabebbede995e05'
+            api_secret = 'a95275a649533f1aaccf93cb4470950b'
+            print("1. Swaret d'l'API mzyanin.")
+
+            # L'ASTUCE HNA: Tariqa s7i7a w madmouna bach t-9ra tswira f'Django bla mouchkil dyal Path
+            self.image.open('rb')
+            print("2. Tswira t-7ellat f'PC w waaaajda t-sifet.")
+
+            response = requests.post(
+                'https://api.imagga.com/v2/tags',
+                auth=(api_key, api_secret),
+                files={'image': self.image.file}
+            )
+            self.image.close() # N-seddou l'fichier mn b3d ma t-sifet
+
+            print(f"3. Jawab d'Imagga wssel: Code {response.status_code}")
+
+            if response.status_code == 200:
+                data = response.json()
+                top_3_tags = data['result']['tags'][:3]
+                print(f"4. Tags li lqina: {top_3_tags}")
+
+                for tag_data in top_3_tags:
+                    nom_du_tag = tag_data['tag']['en'].capitalize()
+                    tag_obj, created = Tag.objects.get_or_create(nom=nom_du_tag)
+                    self.tags.add(tag_obj)
+                print("5. ✅ Les tags t-saybou f'DB w t-lesqou f'tswira b'naja7!")
+            else:
+                print(f"⚠️ ERREUR IMAGGA: {response.text}")
+
+        except Exception as e:
+            print(f"❌ ERREUR GRAVE F'L'CODE: {e}")
+
+        print("====== 🏁 DEBUG IA SALA ======\n")
 
 
 class Commentaire(models.Model):
