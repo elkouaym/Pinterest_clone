@@ -48,20 +48,16 @@ def publication_detail(request, pk):
 @login_required(login_url='/login/')
 def ajouter_publication(request):
     if request.method == 'POST':
-        # request.FILES mohimma bzaf bach Django i-qra tswira
-        form = PublicationForm(request.POST, request.FILES)
-
+        form = PublicationForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
             nouvelle_pub = form.save(commit=False)
             nouvelle_pub.utilisateur = request.user
             nouvelle_pub.save()
-
             form.save_m2m()
             nouvelle_pub.generer_tags_ia()
-
-            return redirect('/')
+            return redirect('accueil')
     else:
-        form = PublicationForm()
+        form = PublicationForm(user=request.user)
 
     return render(request, 'gallery/ajouter.html', {'form': form})
 
@@ -73,12 +69,12 @@ def modifier_publication(request, pk):
         raise PermissionDenied("Vous n'avez pas le droit de modifier cette image!")
 
     if request.method == 'POST':
-        form = PublicationForm(request.POST, request.FILES, instance=post)
+        form = PublicationForm(request.POST, request.FILES, instance=post, user=request.user)
         if form.is_valid():
             form.save()
             return redirect('publication_detail', pk=post.pk)
     else:
-        form = PublicationForm(instance=post)
+        form = PublicationForm(instance=post, user=request.user)
 
     return render(request, 'gallery/modifier.html', {'form': form, 'post': post})
 
