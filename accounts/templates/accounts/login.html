@@ -1,0 +1,106 @@
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}Connexion — PinGallery{% endblock %}
+
+{% block auth_content %}
+<div class="text-center mb-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-1">Bon retour ! 👋</h1>
+    <p class="text-gray-500 text-sm">Connectez-vous pour continuer à explorer</p>
+</div>
+
+<form method="POST" novalidate>
+    {% csrf_token %}
+
+    <!-- Username -->
+    <div class="form-group">
+        {% if username_ok == True %}
+            <i class="fa-solid fa-circle-check form-icon text-green-500"></i>
+        {% elif username_ok == False %}
+            <i class="fa-solid fa-user form-icon text-red-500"></i>
+        {% else %}
+            <i class="fa-solid fa-user form-icon"></i>
+        {% endif %}
+
+        <input
+            type="text"
+            name="username"
+            id="id_username"
+            class="input-field {% if username_ok == True %}border-green-300 bg-green-50 focus:border-green-400{% elif username_ok == False %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
+            placeholder="Nom d'utilisateur"
+            value="{{ username_saisi }}"
+            autocomplete="username"
+        >
+
+        {% if login_error == 'username_empty' %}
+        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-circle-exclamation"></i> Veuillez entrer un nom d'utilisateur.
+        </p>
+        {% elif login_error == 'username_not_found' %}
+        <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-circle-exclamation"></i> Aucun compte trouvé avec ce nom.
+        </p>
+        {% elif username_ok == True %}
+        <p class="text-green-600 text-xs mt-1.5 flex items-center gap-1">
+            <i class="fa-solid fa-circle-check"></i> Nom d'utilisateur reconnu.
+        </p>
+        {% endif %}
+    </div>
+
+    <!-- Password -->
+    <div class="form-group">
+        {% if login_error == 'wrong_password' %}
+            <i class="fa-solid fa-lock form-icon text-red-500"></i>
+        {% else %}
+            <i class="fa-solid fa-lock form-icon"></i>
+        {% endif %}
+
+        <input
+            type="password"
+            name="password"
+            id="id_password"
+            class="input-field {% if login_error == 'wrong_password' %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
+            placeholder="Mot de passe"
+            autocomplete="current-password"
+        >
+        <button type="button" onclick="togglePwd('id_password', this)"
+            style="position:absolute; right:0.875rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#9ca3af;">
+            <i class="fa-solid fa-eye"></i>
+        </button>
+
+        {% if login_error == 'wrong_password' %}
+        <p style="color:#ef4444; font-size:0.8rem; margin-top:0.3rem; display:flex; align-items:center; gap:4px;">
+            <i class="fa-solid fa-circle-exclamation"></i> Mot de passe incorrect. Veuillez réessayer.
+        </p>
+        {% endif %}
+    </div>
+
+    <button type="submit" class="btn-primary mt-2">
+        <i class="fa-solid fa-right-to-bracket mr-2"></i>
+        Se connecter
+    </button>
+</form>
+
+<div class="mt-6 text-center">
+    <p class="text-gray-500 text-sm">
+        Pas encore de compte ?
+        <a href="{% url 'register' %}" class="text-indigo-600 font-semibold hover:underline ml-1">
+            Créer un compte
+        </a>
+    </p>
+</div>
+
+<script>
+function togglePwd(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+    }
+}
+</script>
+{% endblock %}
+

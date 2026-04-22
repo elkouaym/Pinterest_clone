@@ -1,0 +1,79 @@
+{% extends 'gallery/base.html' %}
+
+{% block title %}{% if album %}Modifier l'album{% else %}Créer un album{% endif %} — PinGallery{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'profil' request.user.username %}" class="text-indigo-500 hover:text-indigo-700 text-sm font-medium transition-colors">
+            <i class="fa-solid fa-arrow-left mr-2"></i>Retour au profil
+        </a>
+    </div>
+
+    <div class="bg-white rounded-3xl shadow-lg p-8">
+        <div class="flex items-center gap-4 mb-8">
+            <div class="w-12 h-12 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center">
+                <i class="fa-solid fa-images text-indigo-600 text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">
+                    {% if album %}Modifier l'album{% else %}Créer un album{% endif %}
+                </h1>
+                <p class="text-gray-400 text-sm">Organisez vos photos en collections thématiques</p>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fa-solid fa-tag mr-1 text-indigo-400"></i> Nom de l'album <span class="text-red-400">*</span>
+                </label>
+                {{ form.nom }}
+                {% for error in form.nom.errors %}
+                <p class="text-red-500 text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fa-solid fa-align-left mr-1 text-indigo-400"></i> Description
+                    <span class="text-gray-400 font-normal">(optionnel)</span>
+                </label>
+                {{ form.description }}
+            </div>
+
+            <div class="mb-8">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <i class="fa-solid fa-image mr-1 text-indigo-400"></i> Image de couverture
+                    <span class="text-gray-400 font-normal">(optionnel)</span>
+                </label>
+                {% if album and album.couverture %}
+                <div class="mb-3">
+                    <img src="{{ album.couverture.url }}" alt="Couverture actuelle"
+                        class="w-32 h-32 object-cover rounded-xl shadow-md">
+                    <p class="text-xs text-gray-400 mt-1">Couverture actuelle</p>
+                </div>
+                {% endif %}
+                {{ form.couverture }}
+            </div>
+
+            <div class="flex gap-3">
+                <a href="{% url 'profil' request.user.username %}"
+                    class="flex-1 text-center py-3 border-2 border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
+                    Annuler
+                </a>
+                <button type="submit"
+                    class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all shadow-lg hover:shadow-indigo-200">
+                    {% if album %}
+                    <i class="fa-solid fa-floppy-disk mr-2"></i>Sauvegarder
+                    {% else %}
+                    <i class="fa-solid fa-plus mr-2"></i>Créer l'album
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

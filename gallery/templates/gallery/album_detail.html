@@ -1,0 +1,111 @@
+{% extends 'gallery/base.html' %}
+{% load static %}
+
+{% block title %}{{ album.nom }} — PinGallery{% endblock %}
+
+{% block content %}
+<style>
+    .masonry { columns: 3; column-gap: 1rem; }
+    @media (max-width: 768px) { .masonry { columns: 2; } }
+    @media (max-width: 480px) { .masonry { columns: 1; } }
+    .pin-card { break-inside: avoid; margin-bottom: 1rem; border-radius: 1rem; overflow: hidden; transition: all 0.3s; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .pin-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+</style>
+
+<!-- Header Album -->
+<div class="flex flex-col md:flex-row items-start md:items-center gap-6 mb-8">
+    <div class="flex items-center gap-4 flex-1">
+        <!-- Couverture miniature -->
+        <div class="w-20 h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center shadow-md flex-shrink-0">
+            {% if album.image_couverture %}
+                <img src="{{ album.image_couverture }}" alt="" class="w-full h-full object-cover">
+            {% else %}
+                <i class="fa-solid fa-images text-indigo-400 text-2xl"></i>
+            {% endif %}
+        </div>
+
+        <div>
+            <!-- Breadcrumb -->
+            <div class="text-sm text-gray-400 mb-1">
+                <a href="{% url 'profil' album.utilisateur.username %}" class="hover:text-indigo-600 transition-colors">
+                    <i class="fa-solid fa-user mr-1"></i>{{ album.utilisateur.username }}
+                </a>
+                <i class="fa-solid fa-chevron-right mx-2 text-xs"></i>
+                Albums
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ album.nom }}</h1>
+            {% if album.description %}
+            <p class="text-gray-500 text-sm mt-1">{{ album.description }}</p>
+            {% endif %}
+            <div class="flex items-center gap-4 mt-2">
+                <span class="text-sm text-gray-400">
+                    <i class="fa-solid fa-images mr-1 text-indigo-400"></i>
+                    {{ album.nombre_publications }} photo{% if album.nombre_publications > 1 %}s{% endif %}
+                </span>
+                <span class="text-sm text-gray-400">
+                    <i class="fa-regular fa-calendar mr-1"></i>
+                    {{ album.date_creation|date:"d M Y" }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    {% if request.user == album.utilisateur %}
+    <div class="flex gap-2">
+        <a href="{% url 'modifier_album' album.pk %}"
+            class="inline-flex items-center gap-2 px-4 py-2 border-2 border-indigo-200 text-indigo-600 rounded-xl font-semibold text-sm hover:bg-indigo-50 transition-colors">
+            <i class="fa-solid fa-pen"></i> Modifier
+        </a>
+        <form method="POST" action="{% url 'supprimer_album' album.pk %}"
+            onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet album ?')">
+            {% csrf_token %}
+            <button type="submit"
+                class="inline-flex items-center gap-2 px-4 py-2 border-2 border-red-200 text-red-500 rounded-xl font-semibold text-sm hover:bg-red-50 transition-colors">
+                <i class="fa-solid fa-trash"></i> Supprimer
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Photos de l'album -->
+{% if publications %}
+<div class="masonry">
+    {% for pub in publications %}
+    <a href="{% url 'publication_detail' pub.pk %}" class="pin-card block bg-white">
+        <img src="{{ pub.image.url }}" alt="{{ pub.titre }}" class="w-full block">
+        <div class="p-3">
+            <h4 class="font-semibold text-gray-800 text-sm truncate">{{ pub.titre }}</h4>
+            {% if pub.couleur_dominante %}
+            <div class="flex items-center gap-2 mt-1.5">
+                <div class="w-3 h-3 rounded-full" style="background-color: {{ pub.css_color }};"></div>
+                <span class="text-xs text-gray-400">{{ pub.couleur_dominante }}</span>
+            </div>
+            {% endif %}
+            {% if pub.tags.all %}
+            <div class="flex flex-wrap gap-1 mt-2">
+                {% for tag in pub.tags.all|slice:":2" %}
+                <span class="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">{{ tag.nom }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-24 bg-white rounded-3xl shadow-sm">
+    <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-camera text-indigo-400 text-3xl"></i>
+    </div>
+    <h3 class="text-xl font-bold text-gray-800 mb-2">Album vide</h3>
+    <p class="text-gray-400 text-sm mb-6">Ajoutez des photos et choisissez cet album lors de l'upload</p>
+    {% if request.user == album.utilisateur %}
+    <a href="{% url 'ajouter_publication' %}"
+        class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors shadow-md">
+        <i class="fa-solid fa-plus"></i> Ajouter une photo
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

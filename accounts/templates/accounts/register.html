@@ -1,0 +1,272 @@
+{% extends 'accounts/auth_base.html' %}
+
+{% block title %}Inscription — PinGallery{% endblock %}
+
+{% block form_width %}max-w-2xl{% endblock %}
+
+{% block auth_content %}
+<div class="text-center mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Créer un compte ✨</h1>
+    <p class="text-gray-500 text-sm">Rejoignez la communauté PinGallery</p>
+</div>
+
+<form method="POST" enctype="multipart/form-data" novalidate id="registerForm">
+    {% csrf_token %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
+        <!-- COLONNE GAUCHE : Profil (Avatar + Bio) -->
+        <div class="flex flex-col items-center">
+            
+            <div class="w-full bg-indigo-50/50 rounded-2xl p-6 border border-indigo-100/50 h-full">
+                <!-- Avatar -->
+                <div class="flex flex-col items-center mb-6">
+                    <label for="id_avatar" class="cursor-pointer group relative" title="Choisir une photo de profil">
+                        <div id="avatar-preview"
+                            class="w-24 h-24 rounded-full overflow-hidden bg-white flex items-center justify-center shadow-md relative transition-all duration-300 ring-4 ring-white group-hover:shadow-lg group-hover:ring-indigo-100">
+                            <i class="fa-solid fa-user text-indigo-300 text-4xl" id="avatar-icon"></i>
+                            <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i class="fa-solid fa-camera text-white text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-indigo-600 rounded-full border-2 border-white flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-110">
+                            <i class="fa-solid fa-plus text-sm"></i>
+                        </div>
+                    </label>
+                    <input type="file" name="avatar" id="id_avatar" accept="image/*" class="hidden" onchange="previewAvatar(this)">
+                    <p class="mt-4 text-xs font-medium text-gray-500 uppercase tracking-wide">Photo de profil</p>
+                </div>
+
+                <!-- Bio -->
+                <div class="w-full">
+                    <label class="block text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">
+                        Biographie <span class="text-gray-400 font-normal lowercase">(optionnel)</span>
+                    </label>
+                    <div class="relative">
+                        <textarea name="bio" id="id_bio" rows="4"
+                            class="w-full p-4 border border-gray-200 rounded-xl text-sm focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100/50 bg-white transition-all resize-none shadow-sm"
+                            placeholder="Parlez-nous de vous...">{{ form.bio.value|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLONNE DROITE : Identifiants -->
+        <div class="space-y-5">
+            
+            {% if form.non_field_errors %}
+            <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl mb-4">
+                {% for error in form.non_field_errors %}
+                <p class="text-sm flex items-center"><i class="fa-solid fa-circle-exclamation mr-2"></i>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Username -->
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5 ml-1">Nom d'utilisateur</label>
+                <div class="relative">
+                    <i class="fa-solid fa-at absolute left-4 top-1/2 -translate-y-1/2 {% if form.username.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm"></i>
+                    <input type="text" name="username" id="id_username" 
+                        class="w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.username.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
+                        placeholder="Ex: johndoe"
+                        value="">
+                </div>
+                {% for error in form.username.errors %}
+                <div class="text-red-500 text-xs mt-1.5 flex items-start gap-1.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 flex-shrink-0"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Email -->
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5 ml-1">Adresse email</label>
+                <div class="relative">
+                    <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 {% if form.email.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm"></i>
+                    <input type="email" name="email" id="id_email" 
+                        class="w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.email.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
+                        placeholder="Ex: john@example.com"
+                        value="">
+                </div>
+                {% for error in form.email.errors %}
+                <div class="text-red-500 text-xs mt-1.5 flex items-start gap-1.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 flex-shrink-0"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5 ml-1">Mot de passe</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 {% if form.password1.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm"></i>
+                    <input type="password" name="password1" id="id_password1" 
+                        class="w-full pl-10 pr-10 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.password1.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
+                        placeholder="Créer un mot de passe" oninput="checkPasswords()">
+                    <button type="button" onclick="togglePwd('id_password1', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                    </button>
+                </div>
+                {% for error in form.password1.errors %}
+                <div class="text-red-500 text-xs mt-1.5 flex items-start gap-1.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 flex-shrink-0"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5 ml-1">Confirmation</label>
+                <div class="relative">
+                    <i class="fa-solid fa-shield-check absolute left-4 top-1/2 -translate-y-1/2 {% if form.password2.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm" id="pwd2-icon"></i>
+                    <input type="password" name="password2" id="id_password2" 
+                        class="w-full pl-10 pr-10 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.password2.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
+                        placeholder="Répéter le mot de passe" oninput="checkPasswords()">
+                    <button type="button" onclick="togglePwd('id_password2', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                    </button>
+                </div>
+                <p id="pwd-match-msg" class="text-xs mt-1.5 flex items-center hidden"></p>
+                {% for error in form.password2.errors %}
+                <div class="text-red-500 text-xs mt-1.5 flex items-start gap-1.5">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5 flex-shrink-0"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Submit Button & Footer -->
+    <div class="border-t border-gray-100 pt-6 mt-2">
+        <div class="flex gap-4">
+            <button type="button" onclick="clearForm()" class="w-1/3 py-3.5 bg-gray-100 text-gray-600 font-bold rounded-xl hover:bg-gray-200 transition-colors font-sans" title="Effacer tous les champs">
+                <i class="fa-solid fa-rotate-right mr-1"></i> Réinitialiser
+            </button>
+            <button type="submit" class="w-2/3 py-3.5 bg-indigo-600 text-white font-bold rounded-xl shadow-[0_4px_14px_0_rgba(79,70,229,0.39)] hover:shadow-[0_6px_20px_rgba(79,70,229,0.23)] hover:bg-indigo-500 transition-all font-sans">
+                Créer mon compte
+            </button>
+        </div>
+        <div class="mt-6 text-center">
+            <p class="text-gray-500 text-sm">
+                Déjà membre ?
+                <a href="{% url 'login' %}" class="text-indigo-600 font-bold hover:text-indigo-500 hover:underline ml-1 transition-colors">
+                    Me connecter
+                </a>
+            </p>
+        </div>
+    </div>
+</form>
+
+<script>
+function togglePwd(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash text-sm';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye text-sm';
+    }
+}
+
+function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('avatar-preview');
+            const icon = document.getElementById('avatar-icon');
+            if (icon) icon.remove();
+            
+            // Cleanup old image
+            const oldImg = preview.querySelector('img');
+            if (oldImg) oldImg.remove();
+            
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.className = "w-full h-full object-cover transition-transform hover:scale-105";
+            preview.appendChild(img);
+            preview.classList.add('ring-indigo-400');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function checkPasswords() {
+    const p1 = document.getElementById('id_password1').value;
+    const p2 = document.getElementById('id_password2').value;
+    const msg = document.getElementById('pwd-match-msg');
+    const input2 = document.getElementById('id_password2');
+    const icon = document.getElementById('pwd2-icon');
+
+    if (p2.length === 0) {
+        msg.classList.add('hidden');
+        input2.style.borderColor = '';
+        input2.style.backgroundColor = '';
+        icon.className = 'fa-solid fa-shield-check absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm';
+        return;
+    }
+
+    msg.classList.remove('hidden');
+    if (p1 === p2) {
+        msg.className = "text-green-600 text-xs mt-1.5 flex items-center";
+        msg.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> Les mots de passe correspondent';
+        input2.style.borderColor = '#86efac';
+        input2.style.backgroundColor = '#f0fdf4';
+        icon.className = 'fa-solid fa-shield-check absolute left-4 top-1/2 -translate-y-1/2 text-green-500 text-sm';
+    } else {
+        msg.className = "text-red-500 text-xs mt-1.5 flex items-center";
+        msg.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1.5"></i> Les mots de passe ne correspondent pas';
+        input2.style.borderColor = '#fca5a5';
+        input2.style.backgroundColor = '#fff5f5';
+        icon.className = 'fa-solid fa-shield-xmark absolute left-4 top-1/2 -translate-y-1/2 text-red-400 text-sm';
+    }
+}
+
+function clearForm() {
+    // Vider tous les inputs texte, email, password
+    const inputs = document.querySelectorAll('#registerForm input:not([type="hidden"]), #registerForm textarea');
+    inputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('border-red-300', 'bg-red-50', 'focus:border-red-400', 'focus:ring-red-100');
+        input.classList.add('border-gray-200', 'bg-gray-50', 'focus:bg-white', 'focus:border-indigo-400', 'focus:ring-indigo-100/50');
+    });
+    
+    // Supprimer les messages d'erreur et styles
+    const msg = document.getElementById('pwd-match-msg');
+    const pwd2Icon = document.getElementById('pwd2-icon');
+    if(msg) msg.classList.add('hidden');
+    if(pwd2Icon) pwd2Icon.className = 'fa-solid fa-shield-check absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm';
+    
+    // Réinitialiser la photo
+    const preview = document.getElementById('avatar-preview');
+    if(preview) {
+        const img = preview.querySelector('img');
+        if(img) img.remove();
+        preview.classList.remove('ring-indigo-400');
+        if(!document.getElementById('avatar-icon')) {
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-user text-indigo-300 text-4xl';
+            icon.id = 'avatar-icon';
+            preview.insertBefore(icon, preview.firstChild);
+        }
+    }
+    
+    // Cacher les blocs d'erreur django s'ils existent
+    document.querySelectorAll('.text-red-500.text-xs.mt-1\\.5, .bg-red-50.border-red-200.text-red-700').forEach(el => {
+        el.style.display = 'none';
+    });
+    
+    // Rétablir la couleur des icônes
+    document.querySelectorAll('.fa-at, .fa-envelope, .fa-lock').forEach(i => {
+        i.classList.remove('text-red-400');
+        i.classList.add('text-gray-400');
+    });
+}
+</script>
+{% endblock %}
