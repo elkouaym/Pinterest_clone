@@ -2,10 +2,9 @@ from django.shortcuts import render
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from .forms import PublicationForm
-from .models import Publication
-from django.shortcuts import render,redirect,get_object_or_404
-from .models import Publication
+from .forms import PublicationForm, AlbumForm
+from .models import Publication, Album
+from django.shortcuts import render, redirect, get_object_or_404
 
 def test_view(request):
     tag_demande = request.GET.get('tag')
@@ -46,38 +45,34 @@ def publication_detail(request, pk):
     }
     return render(request, 'gallery/detail.html', context)
 
-@login_required(login_url='/admin/login/') # L'daba n-khdmo b'login d'admin 7ta n-saybou login dyalna
+@login_required(login_url='/login/')
 def ajouter_publication(request):
     if request.method == 'POST':
         # request.FILES mohimma bzaf bach Django i-qra tswira
         form = PublicationForm(request.POST, request.FILES)
 
         if form.is_valid():
-            # commit=False: Kat-goul l'Django tsna ma-t-sauvegardich f'DB 7ta n-zidou l'Utilisateur
             nouvelle_pub = form.save(commit=False)
             nouvelle_pub.utilisateur = request.user
             nouvelle_pub.save()
-            # Mli kat-dir save() hna, l'IA dyal Imagga k-t-khdem w k-t-leseq les tags!
 
-            form.save_m2m() # Bach Django ma-y-t-kherbe9ch f'relations
-            nouvelle_pub.generer_tags_ia() # L-Fyi9a dyal l'IA!
+            form.save_m2m()
+            nouvelle_pub.generer_tags_ia()
 
-            return redirect('/') # Rj3ou l'Accueil mn b3d ma i-sayeb l'post
+            return redirect('/')
     else:
         form = PublicationForm()
 
     return render(request, 'gallery/ajouter.html', {'form': form})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def modifier_publication(request, pk):
     post = get_object_or_404(Publication, pk=pk)
 
-    # SÉCURITÉ: Wach had l'utilisateur houwa moul tswira?
     if request.user != post.utilisateur:
-        raise PermissionDenied("Ma-3ndkch l'7e9 t-beddel had tswira!")
+        raise PermissionDenied("Vous n'avez pas le droit de modifier cette image!")
 
     if request.method == 'POST':
-        # instance=post kat-3ni: Beddel f'had l'post nite, ma-t-creyich wahed jdid
         form = PublicationForm(request.POST, request.FILES, instance=post)
         if form.is_valid():
             form.save()
@@ -87,16 +82,72 @@ def modifier_publication(request, pk):
 
     return render(request, 'gallery/modifier.html', {'form': form, 'post': post})
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/login/')
 def supprimer_publication(request, pk):
     post = get_object_or_404(Publication, pk=pk)
 
-    # SÉCURITÉ: Wach houwa moul tswira?
     if request.user != post.utilisateur:
-        raise PermissionDenied("Ma-3ndkch l'7e9 t-messa7 had tswira!")
+        raise PermissionDenied("Vous n'avez pas le droit de supprimer cette image!")
 
     if request.method == 'POST':
-        post.delete() # L-Mssi7 d'bessa7
-        return redirect('/') # Rj3ou l'Accueil
+        post.delete()
+        return redirect('/')
 
     return redirect('publication_detail', pk=post.pk)
+
+
+# ========================
+# VUES ALBUMS
+# ========================
+
+@login_required(login_url='/login/')
+def creer_album(request):
+    if request.method == 'POST':
+        form = AlbumForm(request.POST, request.FILES)
+        if form.is_valid():
+            album = form.save(commit=False)
+            album.utilisateur = request.user
+            album.save()
+            return redirect('album_detail', pk=album.pk)
+    else:
+        form = AlbumForm()
+    return render(request, 'gallery/creer_album.html', {'form': form})
+
+
+def album_detail(request, pk):
+    album = get_object_or_404(Album, pk=pk)
+    publications = album.publications.all().order_by('-date_creation')
+    return render(request, 'gallery/album_detail.html', {
+        'album': album,
+        'publications': publications,
+    })
+
+
+@login_required(login_url='/login/')
+def modifier_album(request, pk):
+    album = get_object_or_404(Album, pk=pk)
+    if request.user != album.utilisateur:
+        raise PermissionDenied("Vous n'avez pas le droit de modifier cet album!")
+
+    if request.method == 'POST':
+        form = AlbumForm(request.POST, request.FILES, instance=album)
+        if form.is_valid():
+            form.save()
+            return redirect('album_detail', pk=album.pk)
+    else:
+        form = AlbumForm(instance=album)
+    return render(request, 'gallery/creer_album.html', {'form': form, 'album': album})
+
+
+@login_required(login_url='/login/')
+def supprimer_album(request, pk):
+    album = get_object_or_404(Album, pk=pk)
+    if request.user != album.utilisateur:
+        raise PermissionDenied("Vous n'avez pas le droit de supprimer cet album!")
+
+    if request.method == 'POST':
+        owner_username = album.utilisateur.username
+        album.delete()
+        return redirect('profil', username=owner_username)
+
+    return redirect('album_detail', pk=pk)

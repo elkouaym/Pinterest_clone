@@ -51,6 +51,7 @@ class Publication(models.Model):
     titre = models.CharField(max_length=250, verbose_name="Titre")
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to='publications/')
+    album = models.ForeignKey('Album', on_delete=models.SET_NULL, null=True, blank=True, related_name='publications')
 
     # max_length  50 pour que il accepte "Rouge", "Vert", etc.
     couleur_dominante = models.CharField(max_length=50, blank=True)
@@ -129,6 +130,36 @@ class Publication(models.Model):
             print(f"❌ ERREUR GRAVE F'L'CODE: {e}")
 
         print("====== 🏁 DEBUG IA SALA ======\n")
+
+
+class Album(models.Model):
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='albums')
+    nom = models.CharField(max_length=200, verbose_name="Nom de l'album")
+    description = models.TextField(blank=True, verbose_name="Description")
+    couverture = models.ImageField(upload_to='albums/couvertures/', null=True, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.nom} — {self.utilisateur.username}"
+
+    @property
+    def nombre_publications(self):
+        return self.publications.count()
+
+    @property
+    def image_couverture(self):
+        """Retourne la couverture ou la 1ère image de l'album"""
+        if self.couverture:
+            return self.couverture.url
+        premiere = self.publications.first()
+        if premiere:
+            return premiere.image.url
+        return None
+
+    class Meta:
+        ordering = ['-date_creation']
+        verbose_name = 'Album'
+        verbose_name_plural = 'Albums'
 
 
 class Commentaire(models.Model):

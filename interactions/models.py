@@ -25,10 +25,12 @@ class Notification(models.Model):
 # 3. Modèle Album (Boards dyal Pinterest)
 class Album(models.Model):
     utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='albums_crees')
-    titre = models.CharField(max_length=150)
+    nom = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    couverture = models.ImageField(upload_to='albums/', null=True, blank=True)
     date_creation = models.DateTimeField(auto_now_add=True)
 
     publications = models.ManyToManyField('gallery.Publication', related_name='inclus_dans_albums', blank=True)
 
     def __str__(self):
-        return self.titre
+        return self.nom
