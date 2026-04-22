@@ -27,13 +27,6 @@
         transform: translateY(-6px);
         box-shadow: 0 12px 32px rgba(0,0,0,0.15);
     }
-    .album-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 3px;
-        aspect-ratio: 1;
-    }
-    .album-grid img { width: 100%; height: 100%; object-fit: cover; }
     .pin-card {
         border-radius: 1rem;
         overflow: hidden;
@@ -93,18 +86,18 @@
 
 <!-- Profile Banner -->
 <div class="profile-banner rounded-3xl mb-0 relative" style="height: 200px; margin: -2rem -2rem 0;">
-    <div class="absolute inset-0 overflow-hidden rounded-3xl" style="border-radius: 0;">
-        <!-- Motif décoratif -->
+    <div class="absolute inset-0 overflow-hidden" style="border-radius: 0;">
         <div style="position:absolute; width:300px; height:300px; background:rgba(255,255,255,0.05); border-radius:50%; top:-100px; right:-80px;"></div>
         <div style="position:absolute; width:200px; height:200px; background:rgba(255,255,255,0.07); border-radius:50%; bottom:-60px; left:10%;"></div>
     </div>
 </div>
 
 <!-- Profile Card -->
-<div class="bg-white rounded-3xl shadow-lg -mt-16 mx-0 px-8 pt-0 pb-8 mb-8 relative" style="margin-top: -5rem;">
+<div class="bg-white rounded-3xl shadow-lg mx-0 px-8 pt-0 pb-8 mb-8 relative" style="margin-top: -5rem;">
     <div class="flex flex-col md:flex-row items-start md:items-end gap-6 pt-4">
+
         <!-- Avatar -->
-        <div class="relative -mt-16 md:-mt-12 flex-shrink-0">
+        <div class="relative flex-shrink-0" style="margin-top: -3rem;">
             <div class="w-28 h-28 rounded-full avatar-ring overflow-hidden bg-gradient-to-br from-indigo-100 to-purple-100">
                 {% if profil.avatar %}
                     <img src="{{ profil.avatar.url }}" alt="Avatar" class="w-full h-full object-cover">
@@ -148,8 +141,8 @@
         </div>
 
         <!-- Actions -->
+        {% if is_owner %}
         <div class="flex gap-2">
-            {% if is_owner %}
             <a href="{% url 'creer_album' %}"
                 class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-colors shadow-md">
                 <i class="fa-solid fa-plus"></i> Nouvel album
@@ -158,8 +151,8 @@
                 class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-colors">
                 <i class="fa-solid fa-camera"></i> Ajouter
             </a>
-            {% endif %}
         </div>
+        {% endif %}
     </div>
 </div>
 
@@ -178,37 +171,26 @@
     {% if albums %}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 album-grid-outer">
         {% for album in albums %}
-        <a href="{% url 'album_detail' album.pk %}" class="album-card bg-white group">
-            <!-- Album Cover -->
-            <div class="relative aspect-square bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden" style="border-radius: 1.25rem 1.25rem 0 0;">
+        <a href="{% url 'album_detail' album.pk %}" class="album-card bg-white group block">
+
+            <!-- Couverture -->
+            <div class="relative bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden" style="aspect-ratio:1; border-radius: 1.25rem 1.25rem 0 0;">
                 {% if album.image_couverture %}
-                    <img src="{{ album.image_couverture }}" alt="{{ album.nom }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <img src="{{ album.image_couverture }}" alt="{{ album.nom }}"
+                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                 {% else %}
-                    <!-- Grille de 4 images ou placeholder -->
-                    {% with pubs=album.publications.all %}
-                    {% if pubs.count >= 4 %}
-                    <div class="grid grid-cols-2 h-full">
-                        {% for pub in pubs|slice:":4" %}
-                        <img src="{{ pub.image.url }}" alt="" class="w-full h-full object-cover">
-                        {% endfor %}
-                    </div>
-                    {% elif pubs.count > 0 %}
-                    <img src="{{ pubs.first.image.url }}" alt="" class="w-full h-full object-cover">
-                    {% else %}
                     <div class="flex items-center justify-center h-full">
                         <i class="fa-solid fa-images text-gray-300 text-5xl"></i>
                     </div>
-                    {% endif %}
-                    {% endwith %}
                 {% endif %}
 
-                <!-- Overlay nombre -->
+                <!-- Badge nombre photos -->
                 <div class="absolute top-3 right-3 bg-black/60 text-white text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm">
-                    {{ album.nombre_publications }} photos
+                    {{ album.nombre_publications }} photo{% if album.nombre_publications > 1 %}s{% endif %}
                 </div>
             </div>
 
-            <!-- Album Info -->
+            <!-- Infos album -->
             <div class="p-4">
                 <h3 class="font-bold text-gray-900 text-lg mb-1 truncate">{{ album.nom }}</h3>
                 {% if album.description %}
@@ -220,11 +202,14 @@
                     </span>
                     {% if is_owner %}
                     <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <a href="{% url 'modifier_album' album.pk %}" onclick="event.preventDefault(); event.stopPropagation(); window.location='{% url 'modifier_album' album.pk %}'"
-                            class="text-indigo-400 hover:text-indigo-600 text-sm"><i class="fa-solid fa-pen"></i></a>
+                        <a href="{% url 'modifier_album' album.pk %}"
+                           onclick="event.preventDefault(); event.stopPropagation(); window.location='{% url 'modifier_album' album.pk %}'"
+                           class="text-indigo-400 hover:text-indigo-600 text-sm">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
                         <form method="POST" action="{% url 'supprimer_album' album.pk %}"
-                            onsubmit="return confirm('Supprimer cet album ?')"
-                            onclick="event.stopPropagation()">
+                              onsubmit="return confirm('Supprimer cet album ?')"
+                              onclick="event.stopPropagation()">
                             {% csrf_token %}
                             <button type="submit" class="text-red-400 hover:text-red-600 text-sm">
                                 <i class="fa-solid fa-trash"></i>
@@ -237,6 +222,7 @@
         </a>
         {% endfor %}
     </div>
+
     {% else %}
     <div class="text-center py-20 bg-white rounded-3xl shadow-sm">
         <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -254,7 +240,7 @@
     {% endif %}
 </div>
 
-<!-- Tab: Photos -->
+<!-- Tab: Photos sans album -->
 <div id="tab-photos" class="hidden">
     {% if publications_sans_album %}
     <div class="masonry">
@@ -305,6 +291,13 @@
             {% csrf_token %}
             <div class="mb-4">
                 <label class="block text-sm font-semibold text-gray-700 mb-2">Photo de profil</label>
+                {% if profil.avatar %}
+                <div class="mb-3 flex items-center gap-3">
+                    <img src="{{ profil.avatar.url }}" alt="Avatar actuel"
+                         class="w-16 h-16 rounded-full object-cover border-2 border-indigo-200">
+                    <span class="text-xs text-gray-400">Photo actuelle</span>
+                </div>
+                {% endif %}
                 <input type="file" name="avatar" accept="image/*"
                     class="w-full border-2 border-dashed border-gray-300 rounded-xl px-4 py-3 text-sm cursor-pointer hover:border-indigo-400 transition-colors">
             </div>
@@ -334,7 +327,6 @@ function showTab(tab, btn) {
     document.getElementById('tab-albums').classList.add('hidden');
     document.getElementById('tab-photos').classList.add('hidden');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-
     document.getElementById('tab-' + tab).classList.remove('hidden');
     btn.classList.add('active');
 }

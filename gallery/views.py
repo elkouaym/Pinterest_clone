@@ -1,49 +1,39 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from .forms import PublicationForm, AlbumForm
 from .models import Publication, Album
-from django.shortcuts import render, redirect, get_object_or_404
+
 
 def test_view(request):
     tag_demande = request.GET.get('tag')
     recherche = request.GET.get('q')
-
     tous_les_posts = Publication.objects.all().order_by('-date_creation')
 
-    # 1. Filtrage b'Tag
     if tag_demande:
         tous_les_posts = tous_les_posts.filter(tags__nom=tag_demande)
 
-    # 2. Filtrage b'Recherche
     if recherche:
         tous_les_posts = tous_les_posts.filter(
-            Q(titre__icontains=recherche) |          # Titre (icontains = majuscule/minuscule )
-            Q(description__icontains=recherche) |    # Description
-            Q(tags__nom__icontains=recherche) |      # tag
-            Q(couleur_dominante__icontains=recherche) # AWLA f'l'Alwan
-        ).distinct() # distinct() bach tswira ma-t-banch lik jouj mrat ila kan tag w titre fihom nefs l'kelma
+            Q(titre__icontains=recherche) |
+            Q(description__icontains=recherche) |
+            Q(tags__nom__icontains=recherche) |
+            Q(couleur_dominante__icontains=recherche)
+        ).distinct()
 
-    context = {
+    return render(request, 'gallery/index.html', {
         'posts': tous_les_posts,
         'tag_actif': tag_demande,
         'recherche_active': recherche,
-    }
-    return render(request, 'gallery/index.html', context)
+    })
+
 
 def publication_detail(request, pk):
-    # Jbed tswira b'l'ID dyalha
     post = get_object_or_404(Publication, pk=pk)
-
-    # Jbed ga3 les commentaires li m-rbotin b'had tswira (b'le plus récent)
     commentaires = post.commentaires.all().order_by('-date_creation')
+    return render(request, 'gallery/detail.html', {'post': post, 'commentaires': commentaires})
 
-    context = {
-        'post': post,
-        'commentaires': commentaires,
-    }
-    return render(request, 'gallery/detail.html', context)
 
 @login_required(login_url='/login/')
 def ajouter_publication(request):
@@ -58,16 +48,14 @@ def ajouter_publication(request):
             return redirect('accueil')
     else:
         form = PublicationForm(user=request.user)
-
     return render(request, 'gallery/ajouter.html', {'form': form})
+
 
 @login_required(login_url='/login/')
 def modifier_publication(request, pk):
     post = get_object_or_404(Publication, pk=pk)
-
     if request.user != post.utilisateur:
-        raise PermissionDenied("Vous n'avez pas le droit de modifier cette image!")
-
+        raise PermissionDenied()
     if request.method == 'POST':
         form = PublicationForm(request.POST, request.FILES, instance=post, user=request.user)
         if form.is_valid():
@@ -75,26 +63,19 @@ def modifier_publication(request, pk):
             return redirect('publication_detail', pk=post.pk)
     else:
         form = PublicationForm(instance=post, user=request.user)
-
     return render(request, 'gallery/modifier.html', {'form': form, 'post': post})
+
 
 @login_required(login_url='/login/')
 def supprimer_publication(request, pk):
     post = get_object_or_404(Publication, pk=pk)
-
     if request.user != post.utilisateur:
-        raise PermissionDenied("Vous n'avez pas le droit de supprimer cette image!")
-
+        raise PermissionDenied()
     if request.method == 'POST':
         post.delete()
-        return redirect('/')
-
+        return redirect('accueil')
     return redirect('publication_detail', pk=post.pk)
 
-
-# ========================
-# VUES ALBUMS
-# ========================
 
 @login_required(login_url='/login/')
 def creer_album(request):
@@ -113,18 +94,14 @@ def creer_album(request):
 def album_detail(request, pk):
     album = get_object_or_404(Album, pk=pk)
     publications = album.publications.all().order_by('-date_creation')
-    return render(request, 'gallery/album_detail.html', {
-        'album': album,
-        'publications': publications,
-    })
+    return render(request, 'gallery/album_detail.html', {'album': album, 'publications': publications})
 
 
 @login_required(login_url='/login/')
 def modifier_album(request, pk):
     album = get_object_or_404(Album, pk=pk)
     if request.user != album.utilisateur:
-        raise PermissionDenied("Vous n'avez pas le droit de modifier cet album!")
-
+        raise PermissionDenied()
     if request.method == 'POST':
         form = AlbumForm(request.POST, request.FILES, instance=album)
         if form.is_valid():
@@ -139,11 +116,9 @@ def modifier_album(request, pk):
 def supprimer_album(request, pk):
     album = get_object_or_404(Album, pk=pk)
     if request.user != album.utilisateur:
-        raise PermissionDenied("Vous n'avez pas le droit de supprimer cet album!")
-
+        raise PermissionDenied()
     if request.method == 'POST':
         owner_username = album.utilisateur.username
         album.delete()
         return redirect('profil', username=owner_username)
-
     return redirect('album_detail', pk=pk)
