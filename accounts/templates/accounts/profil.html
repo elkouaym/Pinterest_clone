@@ -203,9 +203,9 @@
                     {% if is_owner %}
                     <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                         <a href="{% url 'modifier_album' album.pk %}"
-                           onclick="event.preventDefault(); event.stopPropagation(); window.location='{% url 'modifier_album' album.pk %}'"
-                           class="text-indigo-400 hover:text-indigo-600 text-sm">
-                            <i class="fa-solid fa-pen"></i>
+                            onclick="event.stopPropagation()"
+                            class="text-indigo-400 hover:text-indigo-600 text-sm">
+                                <i class="fa-solid fa-pen"></i>
                         </a>
                         <form method="POST" action="{% url 'supprimer_album' album.pk %}"
                               onsubmit="return confirm('Supprimer cet album ?')"
