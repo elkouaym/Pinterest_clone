@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.contrib.auth import get_user_model
 from django.views.decorators.http import require_POST
 
-from .models import Abonnement, Like, Notification
+from .models import Abonnement, Like, Notification, Album
 from gallery.models import Publication
 from gallery.models import Commentaire
 
@@ -110,6 +110,53 @@ def toggle_follow(request, username):
         )
     count = cible.mes_abonnes.count()
     return JsonResponse({'following': following, 'count': count})
+
+
+# ─── ENREGISTRER (Save to Album) ──────────────────────────────────────────────
+
+@login_required(login_url='/login/')
+@require_POST
+def enregistrer_publication(request, pk):
+    """Save (or unsave) a publication to one of the user's albums."""
+    publication = get_object_or_404(Publication, pk=pk)
+    body = json.loads(request.body) if request.content_type == 'application/json' else request.POST
+    album_id = body.get('album_id')
+
+    if not album_id:
+        return JsonResponse({'error': 'album_id requis'}, status=400)
+
+    album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
+
+    if publication in album.publications.all():
+        album.publications.remove(publication)
+        saved = False
+    else:
+        album.publications.add(publication)
+        saved = True
+        _creer_notification(
+            utilisateur=publication.utilisateur,
+            expediteur=request.user,
+            type_='like',
+            message=f"{request.user.username} a enregistré votre publication « {publication.titre} » dans « {album.nom} ».",
+            lien=f"/publication/{publication.pk}/",
+        )
+    return JsonResponse({'saved': saved, 'album': album.nom})
+
+
+@login_required(login_url='/login/')
+@require_POST
+def supprimer_de_album(request, pk):
+    """Remove a publication from an album."""
+    publication = get_object_or_404(Publication, pk=pk)
+    body = json.loads(request.body) if request.content_type == 'application/json' else request.POST
+    album_id = body.get('album_id')
+
+    if not album_id:
+        return JsonResponse({'error': 'album_id requis'}, status=400)
+
+    album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
+    album.publications.remove(publication)
+    return JsonResponse({'removed': True, 'album': album.nom})
 
 
 # ─── NOTIFICATIONS ────────────────────────────────────────────────────────────

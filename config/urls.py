@@ -16,7 +16,8 @@ from accounts.views import register_view, login_view, logout_view, profil_view
 # Interactions views
 from interactions.views import (
     toggle_like, ajouter_commentaire, supprimer_commentaire,
-    toggle_follow, notifications_json, marquer_notifications_lues,
+    toggle_follow, enregistrer_publication, supprimer_de_album,
+    notifications_json, marquer_notifications_lues,
 )
 
 urlpatterns = [
@@ -50,6 +51,8 @@ urlpatterns = [
     path('commentaire/<int:pk>/ajouter/', ajouter_commentaire, name='ajouter_commentaire'),
     path('commentaire/<int:cid>/supprimer/', supprimer_commentaire, name='supprimer_commentaire'),
     path('follow/<str:username>/', toggle_follow, name='toggle_follow'),
+    path('enregistrer/<int:pk>/', enregistrer_publication, name='enregistrer_publication'),
+    path('supprimer-album/<int:pk>/', supprimer_de_album, name='supprimer_de_album'),
     path('notifications/json/', notifications_json, name='notifications_json'),
     path('notifications/lire/', marquer_notifications_lues, name='marquer_notifications_lues'),
 ]
