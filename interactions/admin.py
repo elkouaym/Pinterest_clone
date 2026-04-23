@@ -18,9 +18,9 @@ class NotificationAdmin(admin.ModelAdmin):
 # 3. Configuration dyal Album (Boards)
 @admin.register(Album)
 class AlbumAdmin(admin.ModelAdmin):
-    list_display = ('titre', 'utilisateur', 'date_creation')
+    list_display = ('nom', 'utilisateur', 'date_creation')
     list_filter = ('date_creation', 'utilisateur')
-    search_fields = ('titre', 'utilisateur__username')
+    search_fields = ('nom', 'utilisateur__username')
 
    
     filter_horizontal = ('publications',)

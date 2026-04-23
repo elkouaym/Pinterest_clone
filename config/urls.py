@@ -1,38 +1,48 @@
-"""
-URL configuration for config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path
-# 1. Zidna publication_detail f'l'import hna
-from gallery.views import test_view, publication_detail
 from django.conf import settings
 from django.conf.urls.static import static
-from gallery.views import test_view, publication_detail, ajouter_publication,modifier_publication, supprimer_publication
+
+# Gallery views
+from gallery.views import (
+    test_view, publication_detail, ajouter_publication,
+    modifier_publication, supprimer_publication,
+    creer_album, album_detail, modifier_album, supprimer_album,
+    get_user_albums, enregistrer_publication,
+)
+
+# Accounts views
+from accounts.views import register_view, login_view, logout_view, profil_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # --- Accueil ---
     path('', test_view, name='accueil'),
 
-    # 2. Dkhelna l'lien jdid wast l'list, w 7iydna dik 'views.' 7it importinaha b'smiytha
+    # --- Authentification ---
+    path('login/', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path('register/', register_view, name='register'),
+
+    # --- Profil ---
+    path('profil/<str:username>/', profil_view, name='profil'),
+
+    # --- Publications ---
     path('publication/<int:pk>/', publication_detail, name='publication_detail'),
     path('ajouter/', ajouter_publication, name='ajouter_publication'),
     path('publication/<int:pk>/modifier/', modifier_publication, name='modifier_publication'),
     path('publication/<int:pk>/supprimer/', supprimer_publication, name='supprimer_publication'),
 
+    # --- Albums ---
+    path('album/creer/', creer_album, name='creer_album'),
+    path('album/<int:pk>/', album_detail, name='album_detail'),
+    path('album/<int:pk>/modifier/', modifier_album, name='modifier_album'),
+    path('album/<int:pk>/supprimer/', supprimer_album, name='supprimer_album'),
+    
+    # --- API Enregistrements ---
+    path('api/albums/', get_user_albums, name='api_get_albums'),
+    path('api/publication/<int:pk>/enregistrer/', enregistrer_publication, name='api_enregistrer_publication'),
 ]
 
-# 3. Hadchi dyal tsawer kiy-bqa dima houwa l'lekher gaa3 f'l'fichier
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
