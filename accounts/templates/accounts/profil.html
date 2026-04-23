@@ -137,12 +137,20 @@
                     <div class="text-xl font-bold text-gray-900">{{ albums.count }}</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wide">Albums</div>
                 </div>
+                <div class="stat-card">
+                    <div id="nb-abonnes" class="text-xl font-bold text-gray-900">{{ nb_abonnes }}</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wide">Abonnés</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-xl font-bold text-gray-900">{{ nb_abonnements }}</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wide">Abonnements</div>
+                </div>
             </div>
         </div>
 
         <!-- Actions -->
-        {% if is_owner %}
         <div class="flex gap-2">
+        {% if is_owner %}
             <a href="{% url 'creer_album' %}"
                 class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-colors shadow-md">
                 <i class="fa-solid fa-plus"></i> Nouvel album
@@ -151,8 +159,21 @@
                 class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-colors">
                 <i class="fa-solid fa-camera"></i> Ajouter
             </a>
-        </div>
+        {% elif user.is_authenticated %}
+            <!-- Follow/Unfollow button -->
+            <button id="profil-follow-btn"
+                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-sm
+                {% if je_suis %}bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200{% else %}bg-indigo-600 text-white hover:bg-indigo-700{% endif %}"
+                data-username="{{ profil_user.username }}"
+                onclick="toggleFollowProfil(this)">
+                {% if je_suis %}
+                <i class="fa-solid fa-user-minus"></i> Abonné
+                {% else %}
+                <i class="fa-solid fa-user-plus"></i> Suivre
+                {% endif %}
+            </button>
         {% endif %}
+        </div>
     </div>
 </div>
 
@@ -335,6 +356,27 @@ function closeModal(e) {
     if (e.target === document.getElementById('editModal')) {
         document.getElementById('editModal').classList.remove('open');
     }
+}
+
+function toggleFollowProfil(btn) {
+    const username = btn.dataset.username;
+    const countEl = document.getElementById('nb-abonnes');
+
+    fetch(`/follow/${username}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (countEl) countEl.textContent = data.count;
+        if (data.following) {
+            btn.innerHTML = '<i class="fa-solid fa-user-minus"></i> Abonné';
+            btn.className = 'inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-sm bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200';
+        } else {
+            btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Suivre';
+            btn.className = 'inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-sm bg-indigo-600 text-white hover:bg-indigo-700';
+        }
+    });
 }
 </script>
 {% endblock %}

@@ -31,8 +31,26 @@ def test_view(request):
 
 def publication_detail(request, pk):
     post = get_object_or_404(Publication, pk=pk)
-    commentaires = post.commentaires.all().order_by('-date_creation')
-    return render(request, 'gallery/detail.html', {'post': post, 'commentaires': commentaires})
+    commentaires = post.commentaires.all().order_by('date_creation')
+    nb_likes = post.likes.count()
+    user_a_like = (
+        request.user.is_authenticated and
+        post.likes.filter(utilisateur=request.user).exists()
+    )
+    # Follow state for the post author
+    from interactions.models import Abonnement
+    je_suis = (
+        request.user.is_authenticated and
+        request.user != post.utilisateur and
+        Abonnement.objects.filter(suiveur=request.user, suivi=post.utilisateur).exists()
+    )
+    return render(request, 'gallery/detail.html', {
+        'post': post,
+        'commentaires': commentaires,
+        'nb_likes': nb_likes,
+        'user_a_like': user_a_like,
+        'je_suis': je_suis,
+    })
 
 
 @login_required(login_url='/login/')

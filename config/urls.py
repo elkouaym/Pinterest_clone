@@ -13,6 +13,12 @@ from gallery.views import (
 # Accounts views
 from accounts.views import register_view, login_view, logout_view, profil_view
 
+# Interactions views
+from interactions.views import (
+    toggle_like, ajouter_commentaire, supprimer_commentaire,
+    toggle_follow, notifications_json, marquer_notifications_lues,
+)
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
@@ -38,6 +44,14 @@ urlpatterns = [
     path('album/<int:pk>/', album_detail, name='album_detail'),
     path('album/<int:pk>/modifier/', modifier_album, name='modifier_album'),
     path('album/<int:pk>/supprimer/', supprimer_album, name='supprimer_album'),
+
+    # --- Interactions sociales ---
+    path('like/<int:pk>/', toggle_like, name='toggle_like'),
+    path('commentaire/<int:pk>/ajouter/', ajouter_commentaire, name='ajouter_commentaire'),
+    path('commentaire/<int:cid>/supprimer/', supprimer_commentaire, name='supprimer_commentaire'),
+    path('follow/<str:username>/', toggle_follow, name='toggle_follow'),
+    path('notifications/json/', notifications_json, name='notifications_json'),
+    path('notifications/lire/', marquer_notifications_lues, name='marquer_notifications_lues'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
