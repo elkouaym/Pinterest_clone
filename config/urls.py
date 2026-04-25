@@ -8,6 +8,7 @@ from gallery.views import (
     test_view, publication_detail, ajouter_publication,
     modifier_publication, supprimer_publication,
     creer_album, album_detail, modifier_album, supprimer_album,
+    get_user_albums, enregistrer_publication,
 )
 
 # Accounts views
@@ -38,6 +39,10 @@ urlpatterns = [
     path('album/<int:pk>/', album_detail, name='album_detail'),
     path('album/<int:pk>/modifier/', modifier_album, name='modifier_album'),
     path('album/<int:pk>/supprimer/', supprimer_album, name='supprimer_album'),
+    
+    # --- API Enregistrements ---
+    path('api/albums/', get_user_albums, name='api_get_albums'),
+    path('api/publication/<int:pk>/enregistrer/', enregistrer_publication, name='api_enregistrer_publication'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

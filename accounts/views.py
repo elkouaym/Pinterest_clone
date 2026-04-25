@@ -82,7 +82,7 @@ def profil_view(request, username):
     profil, created = Profil.objects.get_or_create(utilisateur=profil_user)
 
     # Import ici pour éviter les imports circulaires
-    from gallery.models import Album, Publication
+    from gallery.models import Album, Publication, Enregistrement
 
     albums = Album.objects.filter(utilisateur=profil_user).order_by('-date_creation')
     # Publications sans album
@@ -91,6 +91,10 @@ def profil_view(request, username):
     ).order_by('-date_creation')
 
     total_publications = Publication.objects.filter(utilisateur=profil_user).count()
+    
+    # Enregistrements
+    enregistrements = Enregistrement.objects.filter(utilisateur=profil_user).order_by('-date_creation')
+    publications_enregistrees = [e.publication for e in enregistrements]
 
     # Gestion de la modification du profil
     if request.method == 'POST' and request.user == profil_user:
@@ -107,6 +111,7 @@ def profil_view(request, username):
         'profil': profil,
         'albums': albums,
         'publications_sans_album': publications_sans_album,
+        'publications_enregistrees': publications_enregistrees,
         'total_publications': total_publications,
         'profil_form': profil_form,
         'is_owner': request.user == profil_user,

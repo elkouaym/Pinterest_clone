@@ -68,8 +68,9 @@
                     <i class="fa-solid fa-at absolute left-4 top-1/2 -translate-y-1/2 {% if form.username.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm"></i>
                     <input type="text" name="username" id="id_username" 
                         class="w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.username.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
-                        placeholder="Ex: johndoe"
-                        value="">
+                        placeholder="Ex: photo publication "
+                        autocomplete="off"
+                        value="{{ form.username.value|default:'' }}">
                 </div>
                 {% for error in form.username.errors %}
                 <div class="text-red-500 text-xs mt-1.5 flex items-start gap-1.5">
@@ -86,8 +87,9 @@
                     <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 {% if form.email.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm"></i>
                     <input type="email" name="email" id="id_email" 
                         class="w-full pl-10 pr-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.email.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
-                        placeholder="Ex: john@example.com"
-                        value="">
+                        placeholder="Ex: createur@pingallery.com"
+                        autocomplete="off"
+                        value="{{ form.email.value|default:'' }}">
                 </div>
                 {% for error in form.email.errors %}
                 <div class="text-red-500 text-xs mt-1.5 flex items-start gap-1.5">
@@ -104,7 +106,7 @@
                     <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 {% if form.password1.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm"></i>
                     <input type="password" name="password1" id="id_password1" 
                         class="w-full pl-10 pr-10 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.password1.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
-                        placeholder="Créer un mot de passe" oninput="checkPasswords()">
+                        placeholder="Créer un mot de passe" autocomplete="new-password" oninput="checkPasswords()">
                     <button type="button" onclick="togglePwd('id_password1', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
                         <i class="fa-solid fa-eye text-sm"></i>
                     </button>
@@ -124,7 +126,7 @@
                     <i class="fa-solid fa-shield-check absolute left-4 top-1/2 -translate-y-1/2 {% if form.password2.errors %}text-red-400{% else %}text-gray-400{% endif %} text-sm" id="pwd2-icon"></i>
                     <input type="password" name="password2" id="id_password2" 
                         class="w-full pl-10 pr-10 py-3 border rounded-xl text-sm focus:outline-none focus:ring-4 transition-all {% if form.password2.errors %}border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100{% else %}border-gray-200 bg-gray-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100/50{% endif %}"
-                        placeholder="Répéter le mot de passe" oninput="checkPasswords()">
+                        placeholder="Répéter le mot de passe" autocomplete="new-password" oninput="checkPasswords()">
                     <button type="button" onclick="togglePwd('id_password2', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none">
                         <i class="fa-solid fa-eye text-sm"></i>
                     </button>
@@ -268,5 +270,18 @@ function clearForm() {
         i.classList.add('text-gray-400');
     });
 }
+
+// Empêcher l'autofill intempestif du navigateur lors du premier chargement de la page d'inscription
+document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(() => {
+        // Ne vider que s'il n'y a pas d'erreur affichée (c'est-à-dire que c'est un chargement vierge)
+        const hasErrors = document.querySelector('.text-red-500') !== null;
+        if (!hasErrors) {
+            document.getElementById('id_username').value = '';
+            document.getElementById('id_password1').value = '';
+            document.getElementById('id_password2').value = '';
+        }
+    }, 50);
+});
 </script>
 {% endblock %}

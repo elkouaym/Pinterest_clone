@@ -2,8 +2,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
+import json
 from .forms import PublicationForm, AlbumForm
-from .models import Publication, Album
+from .models import Publication, Album, Enregistrement
 
 
 def test_view(request):
@@ -93,7 +95,17 @@ def creer_album(request):
 
 def album_detail(request, pk):
     album = get_object_or_404(Album, pk=pk)
-    publications = album.publications.all().order_by('-date_creation')
+    
+    # Récupérer les publications propres à l'album
+    pubs_propres = list(album.publications.all())
+    
+    # Récupérer les publications enregistrées dans cet album
+    pubs_enregistrees = [e.publication for e in album.publications_enregistrees.all()]
+    
+    # Combiner et trier par date de création (les plus récentes d'abord)
+    publications = pubs_propres + pubs_enregistrees
+    publications.sort(key=lambda x: x.date_creation, reverse=True)
+    
     return render(request, 'gallery/album_detail.html', {'album': album, 'publications': publications})
 
 
@@ -122,3 +134,48 @@ def supprimer_album(request, pk):
         album.delete()
         return redirect('profil', username=owner_username)
     return redirect('album_detail', pk=pk)
+
+
+@login_required(login_url='/login/')
+def get_user_albums(request):
+    """Retourne la liste des albums de l'utilisateur pour le modal."""
+    albums = Album.objects.filter(utilisateur=request.user).values('id', 'nom')
+    return JsonResponse({'albums': list(albums)})
+
+
+@login_required(login_url='/login/')
+def enregistrer_publication(request, pk):
+    """Gère l'enregistrement d'une publication via AJAX."""
+    if request.method == 'POST':
+        publication = get_object_or_404(Publication, pk=pk)
+        try:
+            data = json.loads(request.body)
+            album_id = data.get('album_id')
+            nouveau_nom_album = data.get('nouveau_nom_album')
+
+            album = None
+            if nouveau_nom_album:
+                album = Album.objects.create(
+                    utilisateur=request.user,
+                    nom=nouveau_nom_album
+                )
+            elif album_id:
+                album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
+            
+            # Vérifier si déjà enregistré
+            enregistrement, created = Enregistrement.objects.get_or_create(
+                utilisateur=request.user,
+                publication=publication,
+                defaults={'album': album}
+            )
+
+            # S'il existe déjà mais qu'on veut changer d'album
+            if not created and enregistrement.album != album:
+                enregistrement.album = album
+                enregistrement.save()
+
+            return JsonResponse({'success': True, 'message': 'Publication enregistrée.'})
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)}, status=400)
+    
+    return JsonResponse({'success': False, 'error': 'Requête invalide.'}, status=400)
