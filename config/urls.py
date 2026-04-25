@@ -8,11 +8,17 @@ from gallery.views import (
     test_view, publication_detail, ajouter_publication,
     modifier_publication, supprimer_publication,
     creer_album, album_detail, modifier_album, supprimer_album,
-    get_user_albums, enregistrer_publication,
 )
 
 # Accounts views
 from accounts.views import register_view, login_view, logout_view, profil_view
+
+# Interactions views
+from interactions.views import (
+    toggle_like, ajouter_commentaire, supprimer_commentaire,
+    toggle_follow, enregistrer_publication, supprimer_de_album,
+    notifications_json, marquer_notifications_lues,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -39,10 +45,16 @@ urlpatterns = [
     path('album/<int:pk>/', album_detail, name='album_detail'),
     path('album/<int:pk>/modifier/', modifier_album, name='modifier_album'),
     path('album/<int:pk>/supprimer/', supprimer_album, name='supprimer_album'),
-    
-    # --- API Enregistrements ---
-    path('api/albums/', get_user_albums, name='api_get_albums'),
-    path('api/publication/<int:pk>/enregistrer/', enregistrer_publication, name='api_enregistrer_publication'),
+
+    # --- Interactions sociales ---
+    path('like/<int:pk>/', toggle_like, name='toggle_like'),
+    path('commentaire/<int:pk>/ajouter/', ajouter_commentaire, name='ajouter_commentaire'),
+    path('commentaire/<int:cid>/supprimer/', supprimer_commentaire, name='supprimer_commentaire'),
+    path('follow/<str:username>/', toggle_follow, name='toggle_follow'),
+    path('enregistrer/<int:pk>/', enregistrer_publication, name='enregistrer_publication'),
+    path('supprimer-album/<int:pk>/', supprimer_de_album, name='supprimer_de_album'),
+    path('notifications/json/', notifications_json, name='notifications_json'),
+    path('notifications/lire/', marquer_notifications_lues, name='marquer_notifications_lues'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

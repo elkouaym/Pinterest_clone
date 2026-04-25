@@ -88,7 +88,7 @@ DATABASES = {
 DATABASES = {
  'default': {
  'ENGINE': 'django.db.backends.mysql',
- 'NAME': 'pinterest_db',
+ 'NAME': 'pinterest',
  'USER':'root',
  'PASSWORD':'',
  'HOST':'localhost',

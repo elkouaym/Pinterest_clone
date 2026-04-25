@@ -82,7 +82,8 @@ def profil_view(request, username):
     profil, created = Profil.objects.get_or_create(utilisateur=profil_user)
 
     # Import ici pour éviter les imports circulaires
-    from gallery.models import Album, Publication, Enregistrement
+    from gallery.models import Album, Publication
+    from interactions.models import Abonnement
 
     albums = Album.objects.filter(utilisateur=profil_user).order_by('-date_creation')
     # Publications sans album
@@ -91,10 +92,14 @@ def profil_view(request, username):
     ).order_by('-date_creation')
 
     total_publications = Publication.objects.filter(utilisateur=profil_user).count()
-    
-    # Enregistrements
-    enregistrements = Enregistrement.objects.filter(utilisateur=profil_user).order_by('-date_creation')
-    publications_enregistrees = [e.publication for e in enregistrements]
+
+    nb_abonnes  = Abonnement.objects.filter(suivi=profil_user).count()
+    nb_abonnements = Abonnement.objects.filter(suiveur=profil_user).count()
+    je_suis = (
+        request.user.is_authenticated and
+        request.user != profil_user and
+        Abonnement.objects.filter(suiveur=request.user, suivi=profil_user).exists()
+    )
 
     # Gestion de la modification du profil
     if request.method == 'POST' and request.user == profil_user:
@@ -111,9 +116,12 @@ def profil_view(request, username):
         'profil': profil,
         'albums': albums,
         'publications_sans_album': publications_sans_album,
-        'publications_enregistrees': publications_enregistrees,
         'total_publications': total_publications,
         'profil_form': profil_form,
         'is_owner': request.user == profil_user,
+        'nb_abonnes': nb_abonnes,
+        'nb_abonnements': nb_abonnements,
+        'je_suis': je_suis,
     }
     return render(request, 'accounts/profil.html', context)
+

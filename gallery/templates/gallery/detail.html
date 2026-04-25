@@ -27,12 +27,27 @@
 
     <div class="md:w-1/2 p-6 md:p-8 flex flex-col h-full border-l border-gray-50 bg-white">
 
+        <!-- Top actions bar -->
         <div class="flex justify-between items-center mb-6">
 
-            <div class="flex gap-2">
-                <div class="w-12 h-12 rounded-full hover:bg-gray-100 flex items-center justify-center cursor-pointer transition-colors text-gray-700 hover:text-red-500 text-2xl" title="J'aime">
-                    <i class="fa-solid fa-heart"></i>
-                </div>
+            <div class="flex gap-2 items-center">
+                <!-- AJAX Like button -->
+                {% if user.is_authenticated %}
+                <button id="like-btn"
+                    class="flex items-center gap-2 w-auto px-4 h-12 rounded-full hover:bg-gray-100 transition-colors cursor-pointer group/like"
+                    data-pk="{{ post.pk }}"
+                    onclick="toggleLike()"
+                    title="J'aime">
+                    <i id="like-icon" class="{% if user_a_like %}fa-solid text-red-500{% else %}fa-regular text-gray-400 group-hover/like:text-red-400{% endif %} fa-heart text-2xl transition-all duration-300"></i>
+                    <span id="like-count" class="text-sm font-bold {% if user_a_like %}text-red-500{% else %}text-gray-400{% endif %}">{{ nb_likes }}</span>
+                </button>
+                {% else %}
+                <a href="{% url 'login' %}" class="flex items-center gap-2 px-4 h-12 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-red-400">
+                    <i class="fa-regular fa-heart text-2xl"></i>
+                    <span class="text-sm font-bold">{{ nb_likes }}</span>
+                </a>
+                {% endif %}
+
                 <a href="{{ post.image.url }}" download class="w-12 h-12 rounded-full hover:bg-gray-100 flex items-center justify-center cursor-pointer transition-colors text-gray-700 text-2xl" title="Télécharger l'image">
                     <i class="fa-solid fa-download"></i>
                 </a>
@@ -43,45 +58,71 @@
                     <a href="{% url 'modifier_publication' post.pk %}" class="px-5 py-3 bg-blue-50 text-blue-600 text-[15px] font-bold rounded-full hover:bg-blue-100 transition shadow-sm border border-blue-100">
                         Modifier
                     </a>
-                    <form action="{% url 'supprimer_publication' post.pk %}" method="POST" class="m-0" onsubmit="return confirm('Wach mt2kked bghiti t-msa7ha ?');">
+                    <form action="{% url 'supprimer_publication' post.pk %}" method="POST" class="m-0" onsubmit="return confirm('Supprimer cette publication ?');">
                         {% csrf_token %}
                         <button type="submit" class="px-5 py-3 bg-gray-100 text-gray-800 text-[15px] font-bold rounded-full hover:bg-red-600 hover:text-white transition">
                             Supprimer
                         </button>
                     </form>
                 {% endif %}
-
-                <button onclick="openSaveModal({{ post.pk }})" class="px-6 py-3 bg-yellow-500 text-white text-[15px] font-bold rounded-full hover:bg-yellow-600 transition shadow-sm ml-2">
-                    Enregistrer
-                </button>
             </div>
         </div>
 
+        <!-- Author + Follow -->
         <div class="mb-6">
-            <div class="flex items-center gap-3 mb-4 cursor-pointer">
-                <div class="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                    {{ post.utilisateur.username|make_list|first|upper }}
-                </div>
-                <div>
-                    <span class="font-bold text-gray-900 text-lg hover:underline">{{ post.utilisateur.username }}</span>
-                </div>
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <a href="{% url 'profil' post.utilisateur.username %}" class="flex items-center gap-3 cursor-pointer group/author">
+                    <div class="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
+                        {{ post.utilisateur.username|make_list|first|upper }}
+                    </div>
+                    <div>
+                        <span class="font-bold text-gray-900 text-lg group-hover/author:underline">{{ post.utilisateur.username }}</span>
+                    </div>
+                </a>
+
+                <!-- Follow/Unfollow -->
+                {% if user.is_authenticated and user != post.utilisateur %}
+                <button id="follow-btn"
+                    class="px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-200 shadow-sm
+                    {% if je_suis %}bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200{% else %}bg-indigo-600 text-white hover:bg-indigo-700{% endif %}"
+                    data-username="{{ post.utilisateur.username }}"
+                    data-following="{{ je_suis|yesno:'true,false' }}"
+                    onclick="toggleFollow(this)">
+                    {% if je_suis %}<i class="fa-solid fa-user-minus mr-1"></i> Abonné
+                    {% else %}<i class="fa-solid fa-user-plus mr-1"></i> Suivre{% endif %}
+                </button>
+                {% endif %}
             </div>
 
             <h1 class="text-3xl font-bold text-gray-800">{{ post.titre }}</h1>
             <p class="text-gray-600 mt-2">{{ post.description }}</p>
         </div>
 
-        <div class="flex-1 overflow-y-auto pr-2 mb-4 space-y-4">
-            <h2 class="text-lg font-bold text-gray-800">Commentaires ({{ commentaires.count }})</h2>
+        <!-- Comments list -->
+        <div class="flex-1 overflow-y-auto pr-2 mb-4 space-y-4" style="max-height: 320px;">
+            <h2 class="text-lg font-bold text-gray-800 sticky top-0 bg-white pb-2">
+                <i class="fa-regular fa-comment mr-2 text-indigo-400"></i>Commentaires ({{ commentaires.count }})
+            </h2>
 
             {% for commentaire in commentaires %}
-                <div class="flex gap-3">
-                    <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0 flex items-center justify-center text-gray-600 text-xs font-bold mt-1">
+                <div class="flex gap-3 group/comment">
+                    <div class="w-8 h-8 bg-indigo-100 rounded-full flex-shrink-0 flex items-center justify-center text-indigo-600 text-xs font-bold mt-1">
                         {{ commentaire.utilisateur.username|make_list|first|upper }}
                     </div>
-                    <div class="bg-gray-50 rounded-2xl px-4 py-2 flex-1">
-                        <p class="text-xs font-bold text-gray-700">{{ commentaire.utilisateur.username }}</p>
-                        <p class="text-sm text-gray-600 mt-1">{{ commentaire.contenu }}</p>
+                    <div class="bg-gray-50 rounded-2xl px-4 py-2.5 flex-1">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold text-gray-700">{{ commentaire.utilisateur.username }}</p>
+                            {% if user.is_authenticated and commentaire.utilisateur == user %}
+                            <form action="{% url 'supprimer_commentaire' commentaire.pk %}" method="POST" class="m-0 opacity-0 group-hover/comment:opacity-100 transition-opacity">
+                                {% csrf_token %}
+                                <button type="submit" class="text-gray-300 hover:text-red-500 transition-colors ml-2" title="Supprimer">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-gray-600 mt-0.5">{{ commentaire.contenu }}</p>
+                        <p class="text-[10px] text-gray-400 mt-1">{{ commentaire.date_creation|date:"d M Y, H:i" }}</p>
                     </div>
                 </div>
             {% empty %}
@@ -89,19 +130,76 @@
             {% endfor %}
         </div>
 
+        <!-- Add comment form -->
         <div class="border-t pt-4 mt-auto">
-            <form action="#" method="POST" class="flex gap-2 relative">
+            {% if user.is_authenticated %}
+            <form action="{% url 'ajouter_commentaire' post.pk %}" method="POST" class="flex gap-2 relative">
+                {% csrf_token %}
                 <div class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 text-sm">
-                    {{ request.user.username|make_list|first|upper|default:"?" }}
+                    {{ request.user.username|make_list|first|upper }}
                 </div>
                 <input type="text" name="contenu" placeholder="Ajouter un commentaire..."
-                       class="w-full bg-gray-100 rounded-full py-3 px-5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                       class="w-full bg-gray-100 rounded-full py-3 px-5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" required>
                 <button type="submit" class="absolute right-2 top-1.5 w-9 h-9 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-paper-plane text-sm"></i>
                 </button>
             </form>
+            {% else %}
+            <p class="text-center text-gray-400 text-sm py-2">
+                <a href="{% url 'login' %}" class="text-indigo-600 font-semibold hover:underline">Connectez-vous</a> pour commenter.
+            </p>
+            {% endif %}
         </div>
 
     </div>
 </div>
+
+<script>
+const CSRF_TOKEN = "{{ csrf_token }}";
+
+function toggleLike() {
+    const btn = document.getElementById('like-btn');
+    const icon = document.getElementById('like-icon');
+    const countEl = document.getElementById('like-count');
+    const pk = btn.dataset.pk;
+
+    fetch(`/like/${pk}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN },
+    })
+    .then(r => r.json())
+    .then(data => {
+        countEl.textContent = data.count;
+        if (data.liked) {
+            icon.className = 'fa-solid fa-heart text-2xl text-red-500 transition-all duration-300';
+            countEl.className = 'text-sm font-bold text-red-500';
+            // Pulse animation
+            icon.style.transform = 'scale(1.4)';
+            setTimeout(() => icon.style.transform = 'scale(1)', 250);
+        } else {
+            icon.className = 'fa-regular fa-heart text-2xl text-gray-400 group-hover/like:text-red-400 transition-all duration-300';
+            countEl.className = 'text-sm font-bold text-gray-400';
+        }
+    });
+}
+
+function toggleFollow(btn) {
+    const username = btn.dataset.username;
+
+    fetch(`/follow/${username}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF_TOKEN },
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.following) {
+            btn.innerHTML = '<i class="fa-solid fa-user-minus mr-1"></i> Abonné';
+            btn.className = 'px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-200 shadow-sm bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200';
+        } else {
+            btn.innerHTML = '<i class="fa-solid fa-user-plus mr-1"></i> Suivre';
+            btn.className = 'px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-200 shadow-sm bg-indigo-600 text-white hover:bg-indigo-700';
+        }
+    });
+}
+</script>
 {% endblock %}
