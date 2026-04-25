@@ -288,12 +288,16 @@
         <a href="{% url 'publication_detail' pub.pk %}" class="pin-card block bg-white group">
             <img src="{{ pub.image.url }}" alt="{{ pub.titre }}" class="w-full block">
             <div class="p-3">
-                <h4 class="font-semibold text-gray-800 text-sm truncate">{{ pub.titre }}</h4>
-                <div class="flex items-center gap-2 mt-2">
-                    <div class="w-5 h-5 bg-indigo-500 rounded-full flex items-center justify-center text-white text-[10px] font-bold">
-                        {{ pub.utilisateur.username|make_list|first|upper }}
-                    </div>
-                    <span class="text-xs text-gray-500 font-medium truncate">{{ pub.utilisateur.username }}</span>
+                <h4 class="font-bold text-gray-900 text-lg truncate mb-1">{{ pub.titre }}</h4>
+                <div class="flex items-center gap-2.5 mt-2">
+                    {% if pub.utilisateur.profil.avatar %}
+                        <img src="{{ pub.utilisateur.profil.avatar.url }}" alt="{{ pub.utilisateur.username }}" class="w-8 h-8 rounded-full object-cover shadow-sm">
+                    {% else %}
+                        <div class="w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-sm">
+                            {{ pub.utilisateur.username|make_list|first|upper }}
+                        </div>
+                    {% endif %}
+                    <span class="text-base font-semibold text-gray-700 truncate">{{ pub.utilisateur.username }}</span>
                 </div>
             </div>
         </a>
