@@ -5,84 +5,117 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PinGallery{% endblock %}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .auth-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.6);
+        :root {
+            --brand-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
         }
+        body { 
+            font-family: 'Outfit', sans-serif; 
+            background: #f8fafc;
+        }
+
+        /* 1. Expert Animated Background */
+        .auth-elite-bg {
+            background: var(--brand-gradient);
+            background-size: 400% 400%;
+            animation: auth-gradient-flow 15s ease infinite;
+        }
+        @keyframes auth-gradient-flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. Glassmorphism Ultra-Premium */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.15);
+        }
+
+        /* 3. Expert Inputs */
         .input-field {
             width: 100%;
-            padding: 0.875rem 1rem 0.875rem 2.75rem;
-            border: 2px solid #e5e7eb;
-            border-radius: 0.75rem;
+            padding: 1rem 1rem 1rem 3.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 1.25rem;
             font-size: 0.95rem;
-            transition: all 0.2s;
-            background: #f9fafb;
+            font-weight: 500;
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            background: rgba(255, 255, 255, 0.8);
             outline: none;
+            color: #1e293b;
         }
-        .input-field:focus { border-color: #818cf8; background: white; box-shadow: 0 0 0 4px rgba(129,140,248,0.15); }
+        .input-field:focus { 
+            background: white;
+            border-color: #6366f1;
+            transform: scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1);
+        }
+
+        /* 4. Magnetic-style Primary Button */
         .btn-primary {
             width: 100%;
-            padding: 0.875rem;
-            background: linear-gradient(135deg, #818cf8, #6366f1);
+            padding: 1.125rem;
+            background: var(--brand-gradient);
+            background-size: 200% auto;
             color: white;
             border: none;
-            border-radius: 0.75rem;
-            font-weight: 600;
+            border-radius: 1.25rem;
+            font-weight: 800;
             font-size: 1rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
             cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(99,102,241,0.4);
+            transition: all 0.5s ease;
+            box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.4);
         }
-        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.5); }
-        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:hover { 
+            background-position: right center;
+            transform: translateY(-3px) scale(1.02); 
+            box-shadow: 0 25px 35px -10px rgba(99, 102, 241, 0.5); 
+        }
+
         .floating-shape {
             position: absolute;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.1);
-            animation: float 6s ease-in-out infinite;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation: morph 12s ease-in-out infinite;
         }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(10deg); }
-        }
-        .form-group { position: relative; margin-bottom: 1.25rem; }
-        .form-icon {
-            position: absolute;
-            left: 0.875rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #9ca3af;
-            font-size: 0.9rem;
-            pointer-events: none;
-        }
-        .error-msg { color: #ef4444; font-size: 0.8rem; margin-top: 0.25rem; }
-        .messages-alert {
-            padding: 0.75rem 1rem;
-            border-radius: 0.75rem;
-            margin-bottom: 1rem;
-            font-size: 0.9rem;
+        @keyframes morph {
+            0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: translate(0, 0) rotate(0deg); }
+            50% { border-radius: 50%; transform: translate(50px, -50px) rotate(180deg); }
         }
         .logo-text {
             font-size: 1.75rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+            color: white;
+            letter-spacing: -0.05em;
+        }
+        .form-icon {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6366f1;
+            font-size: 1.1rem;
+            z-index: 10;
         }
     </style>
 </head>
-<body class="auth-gradient min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden overflow-y-auto py-12">
+<body class="auth-elite-bg min-h-screen flex items-center justify-center p-4 relative overflow-hidden py-12">
 
     <!-- Floating shapes -->
-    <div class="floating-shape w-64 h-64 -top-20 -left-20" style="animation-delay: 0s;"></div>
-    <div class="floating-shape w-48 h-48 top-1/2 -right-16" style="animation-delay: 2s;"></div>
+    <div class="floating-shape w-[500px] h-[500px] -top-40 -left-40" style="animation-delay: 0s;"></div>
+    <div class="floating-shape w-96 h-96 top-1/2 -right-20 opacity-30" style="animation-delay: 4s;"></div>
     <div class="floating-shape w-32 h-32 bottom-10 left-1/4" style="animation-delay: 4s;"></div>
 
     <div class="relative z-10 w-full {% block form_width %}max-w-md{% endblock %}">

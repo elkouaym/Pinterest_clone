@@ -132,7 +132,7 @@ class Enregistrement(models.Model):
     date_creation = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('utilisateur', 'publication')
+        unique_together = ('utilisateur', 'publication', 'album')
         ordering = ['-date_creation']
         verbose_name = 'Enregistrement'
         verbose_name_plural = 'Enregistrements'

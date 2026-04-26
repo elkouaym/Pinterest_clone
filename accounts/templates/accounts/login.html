@@ -3,9 +3,9 @@
 {% block title %}Connexion — PinGallery{% endblock %}
 
 {% block auth_content %}
-<div class="text-center mb-8">
-    <h1 class="text-2xl font-bold text-gray-900 mb-1">Bon retour ! 👋</h1>
-    <p class="text-gray-500 text-sm">Connectez-vous pour continuer à explorer</p>
+<div class="text-center mb-10">
+    <h1 class="text-3xl font-black text-gray-900 mb-2 mt-4">Ravi de vous revoir ! ✨</h1>
+    <p class="text-gray-500 font-medium tracking-tight">Connectez-vous pour accéder à votre univers créatif</p>
 </div>
 
 <form method="POST" novalidate>
@@ -27,7 +27,6 @@
                 name="username"
                 id="id_username"
                 class="input-field {% if username_ok == True %}border-green-300 bg-green-50 focus:border-green-400{% elif username_ok == False %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
-                placeholder="Nom d'utilisateur"
                 value="{{ username_saisi }}"
                 autocomplete="username"
             >
@@ -62,7 +61,6 @@
                 name="password"
                 id="id_password"
                 class="input-field {% if login_error == 'wrong_password' %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
-                placeholder="Mot de passe"
                 autocomplete="current-password"
             >
             <button type="button" onclick="togglePwd('id_password', this)"

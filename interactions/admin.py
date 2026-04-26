@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Abonnement, Notification, Album
+from .models import Abonnement, Notification
 
 # 1. Configuration dyal Abonnement (Followers)
 @admin.register(Abonnement)
@@ -14,13 +14,3 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ('utilisateur', 'type', 'est_lue', 'date_creation')
     list_filter = ('type', 'est_lue', 'date_creation')
     search_fields = ('utilisateur__username',)
-
-# 3. Configuration dyal Album (Boards)
-@admin.register(Album)
-class AlbumAdmin(admin.ModelAdmin):
-    list_display = ('nom', 'utilisateur', 'date_creation')
-    list_filter = ('date_creation', 'utilisateur')
-    search_fields = ('nom', 'utilisateur__username')
-
-   
-    filter_horizontal = ('publications',)

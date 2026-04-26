@@ -11,7 +11,9 @@ from .models import Publication, Album, Enregistrement
 def test_view(request):
     tag_demande = request.GET.get('tag')
     recherche = request.GET.get('q')
-    tous_les_posts = Publication.objects.all().order_by('-date_creation')
+    
+    # Priorité aux créateurs Élite, puis par date de création
+    tous_les_posts = Publication.objects.all().order_by('-utilisateur__profil__est_elite', '-date_creation')
 
     if tag_demande:
         tous_les_posts = tous_les_posts.filter(tags__nom=tag_demande)
@@ -46,12 +48,27 @@ def publication_detail(request, pk):
         request.user != post.utilisateur and
         Abonnement.objects.filter(suiveur=request.user, suivi=post.utilisateur).exists()
     )
+    # Get users who liked this post (last 5 for avatars)
+    likers = [like.utilisateur for like in post.likes.all().select_related('utilisateur').order_by('-pk')[:5]]
+    
+    # Saved state for the current user
+    is_saved = (
+        request.user.is_authenticated and
+        post.enregistrements.filter(utilisateur=request.user).exists()
+    )
+    
+    # All likers for the social modal
+    all_likers = post.likes.all().select_related('utilisateur').order_by('-date_creation')
+    
     return render(request, 'gallery/detail.html', {
         'post': post,
         'commentaires': commentaires,
         'nb_likes': nb_likes,
         'user_a_like': user_a_like,
         'je_suis': je_suis,
+        'likers': likers,
+        'is_saved': is_saved,
+        'all_likers': all_likers,
     })
 
 
@@ -120,8 +137,12 @@ def album_detail(request, pk):
     # Récupérer les publications enregistrées dans cet album
     pubs_enregistrees = [e.publication for e in album.publications_enregistrees.all()]
     
-    # Combiner et trier par date de création (les plus récentes d'abord)
-    publications = pubs_propres + pubs_enregistrees
+    # Combiner et supprimer les doublons par ID
+    publications_dict = {}
+    for p in pubs_propres + pubs_enregistrees:
+        publications_dict[p.pk] = p
+        
+    publications = list(publications_dict.values())
     publications.sort(key=lambda x: x.date_creation, reverse=True)
     
     return render(request, 'gallery/album_detail.html', {'album': album, 'publications': publications})
@@ -155,45 +176,22 @@ def supprimer_album(request, pk):
 
 
 @login_required(login_url='/login/')
+def supprimer_enregistrement(request, pub_pk, album_pk):
+    """Retire une publication d'un album spécifique."""
+    album = get_object_or_404(Album, pk=album_pk, utilisateur=request.user)
+    enregistrement = get_object_or_404(Enregistrement, album=album, publication__pk=pub_pk)
+    
+    if request.method == 'POST':
+        enregistrement.delete()
+        if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+            return JsonResponse({'status': 'deleted'})
+        return redirect('album_detail', pk=album_pk)
+    
+    return redirect('album_detail', pk=album_pk)
+
+
+@login_required(login_url='/login/')
 def get_user_albums(request):
     """Retourne la liste des albums de l'utilisateur pour le modal."""
     albums = Album.objects.filter(utilisateur=request.user).values('id', 'nom')
     return JsonResponse({'albums': list(albums)})
-
-
-@login_required(login_url='/login/')
-def enregistrer_publication(request, pk):
-    """Gère l'enregistrement d'une publication via AJAX."""
-    if request.method == 'POST':
-        publication = get_object_or_404(Publication, pk=pk)
-        try:
-            data = json.loads(request.body)
-            album_id = data.get('album_id')
-            nouveau_nom_album = data.get('nouveau_nom_album')
-
-            album = None
-            if nouveau_nom_album:
-                album = Album.objects.create(
-                    utilisateur=request.user,
-                    nom=nouveau_nom_album
-                )
-            elif album_id:
-                album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
-            
-            # Vérifier si déjà enregistré
-            enregistrement, created = Enregistrement.objects.get_or_create(
-                utilisateur=request.user,
-                publication=publication,
-                defaults={'album': album}
-            )
-
-            # S'il existe déjà mais qu'on veut changer d'album
-            if not created and enregistrement.album != album:
-                enregistrement.album = album
-                enregistrement.save()
-
-            return JsonResponse({'success': True, 'message': 'Publication enregistrée.'})
-        except Exception as e:
-            return JsonResponse({'success': False, 'error': str(e)}, status=400)
-    
-    return JsonResponse({'success': False, 'error': 'Requête invalide.'}, status=400)

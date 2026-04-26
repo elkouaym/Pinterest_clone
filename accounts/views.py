@@ -82,7 +82,7 @@ def profil_view(request, username):
     profil, created = Profil.objects.get_or_create(utilisateur=profil_user)
 
     # Import ici pour éviter les imports circulaires
-    from gallery.models import Album, Publication
+    from gallery.models import Album, Publication, Enregistrement
     from interactions.models import Abonnement
 
     albums = Album.objects.filter(utilisateur=profil_user).order_by('-date_creation')
@@ -101,13 +101,19 @@ def profil_view(request, username):
         Abonnement.objects.filter(suiveur=request.user, suivi=profil_user).exists()
     )
 
+    # Publications enregistrées par l'utilisateur
+    from interactions.models import Like # Pour verifier si l'utilisateur a liké (optionnel ici mais utile)
+    enregistrements = Enregistrement.objects.filter(utilisateur=profil_user).select_related('publication', 'publication__utilisateur')
+    publications_enregistrees = [e.publication for e in enregistrements]
+
     # Gestion de la modification du profil
     if request.method == 'POST' and request.user == profil_user:
         profil_form = ProfilForm(request.POST, request.FILES, instance=profil)
         if profil_form.is_valid():
-            profil_form.save()
+            p = profil_form.save()
             messages.success(request, "Profil mis à jour avec succès !")
-            return redirect('profil', username=username)
+            # On utilise le nouveau username pour la redirection
+            return redirect('profil', username=p.utilisateur.username)
     else:
         profil_form = ProfilForm(instance=profil)
 
@@ -116,6 +122,7 @@ def profil_view(request, username):
         'profil': profil,
         'albums': albums,
         'publications_sans_album': publications_sans_album,
+        'publications_enregistrees': publications_enregistrees,
         'total_publications': total_publications,
         'profil_form': profil_form,
         'is_owner': request.user == profil_user,

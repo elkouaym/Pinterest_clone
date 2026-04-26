@@ -78,22 +78,5 @@ class Notification(models.Model):
         return f"Notif pour {self.utilisateur.username} — {self.type}"
 
 
-# 5. Album (Boards)
-class Album(models.Model):
-    utilisateur = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name='albums_crees'
-    )
-    nom = models.CharField(max_length=150)
-    description = models.TextField(blank=True)
-    couverture = models.ImageField(upload_to='albums/', null=True, blank=True)
-    date_creation = models.DateTimeField(auto_now_add=True)
-    publications = models.ManyToManyField(
-        'gallery.Publication',
-        related_name='inclus_dans_albums',
-        blank=True
-    )
 
-    def __str__(self):
-        return self.nom
+# 5. Album - Removed (Using gallery.Album instead)

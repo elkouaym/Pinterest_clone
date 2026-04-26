@@ -5,8 +5,8 @@ from django.http import JsonResponse
 from django.contrib.auth import get_user_model
 from django.views.decorators.http import require_POST
 
-from .models import Abonnement, Like, Notification, Album
-from gallery.models import Publication
+from .models import Abonnement, Like, Notification
+from gallery.models import Publication, Album, Enregistrement
 from gallery.models import Commentaire
 
 User = get_user_model()
@@ -119,53 +119,63 @@ def toggle_follow(request, username):
 def enregistrer_publication(request, pk):
     """Save (or unsave) a publication to one of the user's albums."""
     publication = get_object_or_404(Publication, pk=pk)
-    body = json.loads(request.body) if request.content_type == 'application/json' else request.POST
+    
+    # On supporte JSON ou POST classique
+    if request.content_type == 'application/json':
+        body = json.loads(request.body)
+    else:
+        body = request.POST
+        
     album_id = body.get('album_id')
+    album = None
+    if album_id:
+        album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
 
-    if not album_id:
-        return JsonResponse({'error': 'album_id requis'}, status=400)
+    # Now we check for the specific user/pub/album combo
+    enregistrement, created = Enregistrement.objects.get_or_create(
+        utilisateur=request.user,
+        publication=publication,
+        album=album
+    )
 
-    album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
-
-    if publication in album.publications.all():
-        album.publications.remove(publication)
+    if not created:
+        # S'il existe deja, on le supprime (Unsave)
+        enregistrement.delete()
         saved = False
     else:
-        album.publications.add(publication)
+        # Nouveau enregistrement (Save)
         saved = True
         _creer_notification(
             utilisateur=publication.utilisateur,
             expediteur=request.user,
             type_='like',
-            message=f"{request.user.username} a enregistré votre publication « {publication.titre} » dans « {album.nom} ».",
+            message=f"{request.user.username} a enregistré votre publication « {publication.titre} ».",
             lien=f"/publication/{publication.pk}/",
         )
+
     return JsonResponse({'saved': saved, 'album': album.nom})
 
 
 @login_required(login_url='/login/')
 @require_POST
 def supprimer_de_album(request, pk):
-    """Remove a publication from an album."""
+    """Remove a publication from an album (via Enregistrement)."""
     publication = get_object_or_404(Publication, pk=pk)
-    body = json.loads(request.body) if request.content_type == 'application/json' else request.POST
-    album_id = body.get('album_id')
-
-    if not album_id:
-        return JsonResponse({'error': 'album_id requis'}, status=400)
-
-    album = get_object_or_404(Album, pk=album_id, utilisateur=request.user)
-    album.publications.remove(publication)
-    return JsonResponse({'removed': True, 'album': album.nom})
+    
+    # Supprimer l'enregistrement correspondant
+    Enregistrement.objects.filter(utilisateur=request.user, publication=publication).delete()
+    
+    return JsonResponse({'removed': True})
 
 
 # ─── NOTIFICATIONS ────────────────────────────────────────────────────────────
 
 @login_required(login_url='/login/')
 def notifications_json(request):
-    """AJAX endpoint: unread count + last 8 notifications."""
-    notifs = Notification.objects.filter(utilisateur=request.user).select_related('expediteur')[:8]
-    unread = Notification.objects.filter(utilisateur=request.user, est_lue=False).count()
+    """AJAX endpoint: only unread notifications (limit 15)."""
+    # On ne renvoie QUE les notifications non lues comme demandé ("supprimer de la liste")
+    notifs = Notification.objects.filter(utilisateur=request.user, est_lue=False).select_related('expediteur').order_by('-date_creation')[:15]
+    unread = notifs.count()
     data = {
         'unread': unread,
         'notifications': [
@@ -189,3 +199,18 @@ def marquer_notifications_lues(request):
     """Mark all notifications as read and redirect."""
     Notification.objects.filter(utilisateur=request.user, est_lue=False).update(est_lue=True)
     return redirect(request.META.get('HTTP_REFERER', '/'))
+
+
+@login_required(login_url='/login/')
+def marquer_une_notification_lue(request, pk):
+    """Mark a single notification as read and redirect or return JSON."""
+    notification = get_object_or_404(Notification, pk=pk, utilisateur=request.user)
+    notification.est_lue = True
+    notification.save()
+    
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.GET.get('ajax'):
+        return JsonResponse({'status': 'ok', 'unread_count': request.user.notifications.filter(est_lue=False).count()})
+
+    if notification.lien:
+        return redirect(notification.lien)
+    return redirect('accueil')

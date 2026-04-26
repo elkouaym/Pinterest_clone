@@ -7,7 +7,8 @@ from django.conf.urls.static import static
 from gallery.views import (
     test_view, publication_detail, ajouter_publication,
     modifier_publication, supprimer_publication,
-    creer_album, album_detail, modifier_album, supprimer_album,
+    creer_album, album_detail, modifier_album, supprimer_album, supprimer_enregistrement,
+    get_user_albums,
 )
 
 # Accounts views
@@ -17,7 +18,7 @@ from accounts.views import register_view, login_view, logout_view, profil_view
 from interactions.views import (
     toggle_like, ajouter_commentaire, supprimer_commentaire,
     toggle_follow, enregistrer_publication, supprimer_de_album,
-    notifications_json, marquer_notifications_lues,
+    notifications_json, marquer_notifications_lues, marquer_une_notification_lue,
 )
 
 urlpatterns = [
@@ -45,6 +46,8 @@ urlpatterns = [
     path('album/<int:pk>/', album_detail, name='album_detail'),
     path('album/<int:pk>/modifier/', modifier_album, name='modifier_album'),
     path('album/<int:pk>/supprimer/', supprimer_album, name='supprimer_album'),
+    path('album/json/', get_user_albums, name='get_user_albums'),
+    path('album/<int:album_pk>/retirer/<int:pub_pk>/', supprimer_enregistrement, name='supprimer_enregistrement'),
 
     # --- Interactions sociales ---
     path('like/<int:pk>/', toggle_like, name='toggle_like'),
@@ -55,6 +58,7 @@ urlpatterns = [
     path('supprimer-album/<int:pk>/', supprimer_de_album, name='supprimer_de_album'),
     path('notifications/json/', notifications_json, name='notifications_json'),
     path('notifications/lire/', marquer_notifications_lues, name='marquer_notifications_lues'),
+    path('notifications/lire/<int:pk>/', marquer_une_notification_lue, name='marquer_une_notification_lue'),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
