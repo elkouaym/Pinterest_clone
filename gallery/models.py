@@ -101,7 +101,7 @@ class Album(models.Model):
 
     @property
     def nombre_publications(self):
-        return self.publications.count()
+        return self.publications_enregistrees.count()
 
     @property
     def image_couverture(self):
@@ -123,3 +123,19 @@ class Commentaire(models.Model):
     publication = models.ForeignKey(Publication, on_delete=models.CASCADE, related_name='commentaires')
     contenu = models.TextField()
     date_creation = models.DateTimeField(auto_now_add=True)
+
+
+class Enregistrement(models.Model):
+    utilisateur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='enregistrements')
+    publication = models.ForeignKey(Publication, on_delete=models.CASCADE, related_name='enregistrements')
+    album = models.ForeignKey(Album, on_delete=models.CASCADE, null=True, blank=True, related_name='publications_enregistrees')
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('utilisateur', 'publication', 'album')
+        ordering = ['-date_creation']
+        verbose_name = 'Enregistrement'
+        verbose_name_plural = 'Enregistrements'
+
+    def __str__(self):
+        return f"{self.utilisateur.username} a enregistré {self.publication.titre}"

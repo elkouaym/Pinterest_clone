@@ -1,85 +1,366 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}MyGallery Clone{% endblock %}</title>
+    <title>{% block title %}PinGallery — Explorez l'inspiration{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.tailwindcss.com"></script>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-    <style>
-        /* L'Loun d'l'Brand dyalna (Indigo / Zre9 Mouve) */
-        .text-brand { color: #4F46E5; }
-        .bg-brand { background-color: #4F46E5; }
-        .hover-bg-brand:hover { background-color: #4338CA; }
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 
-        /* Background dyal l'page */
-        body { background-color: #F3F4F6; }
+    <style>
+        :root {
+            --brand-primary: #6366f1;
+            --brand-secondary: #a855f7;
+            --brand-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.125);
+        }
+
+        body {
+            background-color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            color: #1e293b;
+        }
+
+        .text-brand {
+            color: var(--brand-primary);
+        }
+
+        .bg-brand {
+            background: var(--brand-gradient);
+        }
+
+        .hover-bg-brand:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #9333ea 100%);
+        }
+
+        /* Glassmorphism Navbar Premium */
+        .glass-nav {
+            background: var(--glass-bg) !important;
+            backdrop-filter: blur(12px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+            border-bottom: 1px solid var(--glass-border) !important;
+        }
+
+        /* 3. Masonry with 3D Perspective */
+        .masonry-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            perspective: 2000px; /* Expert Senior: Depth perspective */
+        }
+        .masonry {
+            columns: 4;
+            column-gap: 2.5rem;
+        }
+        @media (max-width: 1536px) { .masonry { columns: 3; } }
+        @media (max-width: 1280px) { .masonry { columns: 2; } }
+        @media (max-width: 640px) { .masonry { columns: 1; } }
+
+        /* 4. EXPERT: PinGallery Cards with 3D Depth & Light reactive Tilt */
+        .pin-card {
+        break-inside: avoid;
+        margin-bottom: 2.5rem;
+        border-radius: 2.5rem;
+        overflow: hidden;
+        background: white;
+        transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+        box-shadow: 0 10px 30px -15px rgba(0,0,0,0.08);
+        border: 3px solid var(--card-color, #e2e8f0);
+        }
+        .pin-card:hover {
+        transform: translateY(-15px) rotateX(3deg) rotateY(-2deg) scale(1.03);
+        box-shadow:
+            0 45px 65px -20px rgba(0,0,0,0.22),
+            0 0 40px rgba(99, 102, 241, 0.1);
+        border-color: var(--card-color, #6366f1);
+        border-width: 4px;
+        z-index: 50;
+    }
+
+        .pin-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .pin-card:hover img {
+            transform: scale(1.1) translateZ(30px); /* EXPERT: Image pop-out */
+        }
+
+        /* 5. EXPERT Typography: Letter-spacing fluidity */
+        .card-title {
+            transition: all 0.4s ease;
+        }
+        .pin-card:hover .card-title {
+            color: var(--brand-primary);
+            letter-spacing: 0.02em;
+        }
+
+        /* 6. Elite Badge Energy Shield */
+        .badge-elite {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.8) 0%, rgba(168, 85, 247, 0.8) 50%, rgba(236, 72, 153, 0.8) 100%);
+            background-size: 200% 200%;
+            animation: elite-flow 3s ease infinite;
+            backdrop-filter: blur(8px);
+            position: relative;
+        }
+        .badge-elite::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            background: var(--brand-gradient);
+            filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+            border-radius: inherit;
+        }
+        .badge-elite:hover::before {
+            opacity: 0.5;
+        }
+
+        /* Notification dropdown */
+        #notif-dropdown {
+            display: none;
+        }
+
+        #notif-dropdown.open {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Top Progress Bar */
+        #top-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            background: var(--brand-gradient);
+            z-index: 9999;
+            transition: width 0.3s ease-out, opacity 0.5s;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Enhanced Toast */
+        #toast-container {
+            position: fixed;
+            top: 5rem;
+            right: 1.5rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            background: white;
+            color: #1e293b;
+            padding: 1rem 1.75rem;
+            border-radius: 1.25rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transform: translateX(120%);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            opacity: 0;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.hide {
+            transform: translateX(120%) scale(0.8);
+            opacity: 0;
+        }
+
+        .toast-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 1rem;
+            display: flex;
+            items-center;
+            justify-center;
+            background: var(--brand-primary);
+            color: white;
+            flex-shrink: 0;
+        }
+
+        /* Flash Effect */
+        .flash-active {
+            animation: screenFlash 0.4s ease-out;
+        }
+
+        @keyframes screenFlash {
+            0% {
+                background: white;
+            }
+
+            50% {
+                background: rgba(99, 102, 241, 0.1);
+            }
+
+            100% {
+                background: transparent;
+            }
+        }
     </style>
 </head>
+
 <body class="text-gray-900 font-sans antialiased">
 
-    <nav class="bg-white sticky top-0 z-50 shadow-sm border-b border-gray-100">
+    <nav class="glass-nav sticky top-0 z-50 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
 
-                <div class="flex items-center gap-4">
-                    <a href="{% url 'ajouter_publication' %}" class="text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer">
-                        <i class="fa-solid fa-camera text-3xl"></i>
+                <!-- Logo & Left Links -->
+                <div class="flex items-center gap-6">
+                    <a href="{% url 'accueil' %}" class="flex items-center gap-2 group">
+                        <div
+                            class="w-10 h-10 bg-brand rounded-xl flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform">
+                            <i class="fa-solid fa-bolt-lightning text-xl"></i>
+                        </div>
+                        <span class="text-xl font-black tracking-tight text-gray-900 hidden sm:block">Pin<span
+                                class="text-indigo-600">Gallery</span></span>
                     </a>
 
-                    <a href="{% url 'accueil' %}" class="hidden md:block px-5 py-3 rounded-full bg-brand text-white font-semibold hover-bg-brand transition duration-200 shadow-md">
+                    <a href="{% url 'accueil' %}"
+                        class="hidden md:flex px-5 py-2.5 rounded-full bg-gray-900 text-white font-bold text-sm hover:scale-105 transition shadow-lg">
                         Accueil
                     </a>
                 </div>
 
-                <div class="flex-1 max-w-2xl mx-8">
-                <form method="GET" action="/">
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                            <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-indigo-500 transition-colors"></i>
-                        </div>
-                        <input type="text" name="q" placeholder="Rechercher des photos, des couleurs, des tags..."
-                               class="w-full pl-11 pr-4 py-3 bg-gray-100 border-transparent rounded-full text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm">
-                    </div>
-                </form>
-            </div>
-
-                <div class="flex items-center gap-2">
-                    {% if user.is_authenticated %}
-                        <!-- Cloche notif -->
-                        <a href="#" class="flex items-center justify-center w-11 h-11 rounded-full hover:bg-gray-100 transition duration-200 text-gray-500 hover:text-brand text-xl">
-                            <i class="fa-solid fa-bell"></i>
-                        </a>
-                        <!-- Lien profil avec avatar -->
-                        <a href="{% url 'profil' user.username %}" class="flex items-center gap-2 pl-2 pr-3 py-1 rounded-full hover:bg-gray-100 transition duration-200 border border-gray-200 ml-1">
-                            <div class="w-8 h-8 rounded-full overflow-hidden bg-indigo-100 flex items-center justify-center">
-                                {% if user.profil.avatar %}
-                                    <img src="{{ user.profil.avatar.url }}" alt="Avatar" class="w-full h-full object-cover">
-                                {% else %}
-                                    <i class="fa-solid fa-user text-indigo-500 text-xs"></i>
-                                {% endif %}
+                <!-- Search Bar -->
+                <div class="flex-1 max-w-2xl mx-8 hidden sm:block">
+                    <form method="GET" action="/">
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i
+                                    class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-indigo-500 transition-colors"></i>
                             </div>
-                            <span class="text-sm font-semibold text-gray-700 hidden md:block">{{ user.username }}</span>
-                        </a>
-                        <!-- Logout -->
-                        <a href="{% url 'logout' %}" title="Déconnexion"
-                            class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition duration-200 ml-1 text-lg">
-                            <i class="fa-solid fa-right-from-bracket"></i>
-                        </a>
-                    {% else %}
-                        <a href="{% url 'login' %}" class="px-4 py-2 rounded-full border-2 border-indigo-200 text-indigo-600 font-semibold text-sm hover:bg-indigo-50 transition duration-200">
-                            Connexion
-                        </a>
-                        <a href="{% url 'register' %}" class="px-4 py-2 rounded-full bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition duration-200 shadow-md">
-                            S'inscrire
-                        </a>
-                    {% endif %}
+                            <input type="text" name="q" placeholder="Rechercher l'inspiration..."
+                                class="w-full pl-11 pr-4 py-3 bg-gray-100/50 backdrop-blur-sm border-2 border-transparent rounded-2xl text-sm focus:bg-white focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 transition-all">
+                        </div>
+                    </form>
                 </div>
 
+                <!-- Right Actions -->
+                <div class="flex items-center gap-4">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'ajouter_publication' %}"
+                        class="btn-premium w-11 h-11 flex items-center justify-center rounded-xl transition-all shadow-lg"
+                        title="Ajouter une photo">
+                        <i class="fa-solid fa-plus text-xl"></i>
+                    </a>
+
+                    <!-- Notification Bell -->
+                    <div class="relative" id="notif-bell-container">
+                        <button id="notif-bell-btn"
+                            class="flex items-center justify-center w-11 h-11 rounded-xl bg-gray-50 hover:bg-gray-100 transition-all text-gray-500 relative"
+                            onclick="toggleNotifDropdown()">
+                            <i class="fa-solid fa-bell"></i>
+                            <span id="notif-badge"
+                                class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden border-2 border-white">
+                                0
+                            </span>
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div id="notif-dropdown"
+                            class="absolute right-0 top-full mt-3 w-80 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                            <div
+                                class="px-4 py-3 bg-gray-50/50 border-b border-gray-100 flex items-center justify-between">
+                                <h3 class="font-bold text-gray-800 text-sm">Notifications</h3>
+                                <a href="{% url 'marquer_notifications_lues' %}"
+                                    id="mark-all-read-btn"
+                                    class="text-xs text-indigo-600 font-bold hover:underline transition-all {% if not notifications %}opacity-50 cursor-not-allowed pointer-events-none{% endif %}"
+                                    onclick="markAllAsReadAjax(event)">Marquer tout comme lu</a>
+                            </div>
+                            <div id="notif-list" class="divide-y divide-gray-50 max-h-80 overflow-y-auto">
+                                <p class="text-center text-gray-400 text-sm py-8">Chargement…</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile -->
+                    <a href="{% url 'profil' user.username %}"
+                        class="flex items-center gap-2 p-1 pr-3 rounded-2xl hover:bg-white hover:shadow-xl hover:shadow-gray-100 transition-all border border-transparent hover:border-gray-100 group">
+                        <div class="w-10 h-10 rounded-full overflow-hidden shadow-sm group-hover:scale-110 transition-transform aspect-square">
+                            {% if user.profil.avatar %}
+                            <img src="{{ user.profil.avatar.url }}" alt="Avatar" class="w-full h-full rounded-full object-cover object-center aspect-square">
+                            {% else %}
+                            <div class="w-full h-full bg-indigo-100 flex items-center justify-center text-indigo-500">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <span class="text-sm font-bold text-gray-700 hidden lg:block">{{ user.username }}</span>
+                    </a>
+
+                    <!-- Logout -->
+                    <a href="{% url 'logout' %}"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </a>
+                    {% else %}
+                    <div class="flex items-center gap-3">
+                        <a href="{% url 'login' %}"
+                            class="text-sm font-bold text-gray-700 hover:text-indigo-600 transition-colors">Connexion</a>
+                        <a href="{% url 'register' %}" class="btn-premium py-2 text-sm shadow-sm">S'inscrire</a>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
@@ -88,11 +369,12 @@
     {% if messages %}
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         {% for message in messages %}
-        <div class="flex items-center gap-3 px-5 py-3 rounded-2xl mb-2 text-sm font-medium animate-pulse-once
+        <div class="flex items-center gap-3 px-5 py-3 rounded-2xl mb-2 text-sm font-medium
             {% if message.tags == 'error' %}bg-red-50 text-red-700 border border-red-200
             {% elif message.tags == 'success' %}bg-green-50 text-green-700 border border-green-200
             {% else %}bg-indigo-50 text-indigo-700 border border-indigo-200{% endif %}">
-            <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+            <i
+                class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
             {{ message }}
         </div>
         {% endfor %}
@@ -104,5 +386,245 @@
         {% endblock %}
     </main>
 
+    <div id="top-progress"></div>
+    <div id="toast-container"></div>
+
+    {% if user.is_authenticated %}
+    <script>
+        const NOTIF_URL = "{% url 'notifications_json' %}";
+        const CSRF = "{{ csrf_token }}";
+
+        function toggleNotifDropdown() {
+            const dropdown = document.getElementById('notif-dropdown');
+            dropdown.classList.toggle('open');
+            if (dropdown.classList.contains('open')) {
+                fetchNotifications();
+            }
+        }
+
+        // Close dropdown on outside click
+        document.addEventListener('click', function (e) {
+            const container = document.getElementById('notif-bell-container');
+            if (container && !container.contains(e.target)) {
+                document.getElementById('notif-dropdown').classList.remove('open');
+            }
+        });
+
+        const iconMap = {
+            like: { icon: 'fa-heart', color: 'text-red-500', bg: 'bg-red-50' },
+            comment: { icon: 'fa-comment', color: 'text-indigo-500', bg: 'bg-indigo-50' },
+            follow: { icon: 'fa-user-plus', color: 'text-green-500', bg: 'bg-green-50' },
+        };
+
+        function fetchNotifications() {
+            fetch(NOTIF_URL)
+                .then(r => r.json())
+                .then(data => {
+                    // Update badge
+                    const badge = document.getElementById('notif-badge');
+                    const markAllBtn = document.getElementById('mark-all-read-btn');
+                    if (data.unread > 0) {
+                        badge.textContent = data.unread > 9 ? '9+' : data.unread;
+                        badge.classList.remove('hidden');
+                        // Enable the "mark all read" button
+                        if (markAllBtn) {
+                            markAllBtn.classList.remove('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                        }
+                    } else {
+                        badge.classList.add('hidden');
+                        // Disable the "mark all read" button
+                        if (markAllBtn) {
+                            markAllBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                        }
+                    }
+
+                    // Render list
+                    const list = document.getElementById('notif-list');
+                    if (data.notifications.length === 0) {
+                        list.innerHTML = '<div class="py-12 px-6 text-center"><div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200"><i class="fa-solid fa-bell-slash text-2xl"></i></div><p class="text-gray-400 text-sm font-medium">Aucune notification pour le moment</p></div>';
+                        return;
+                    }
+                    list.innerHTML = data.notifications.map(n => {
+                        const meta = iconMap[n.type] || { icon: 'fa-bell', color: 'text-gray-500', bg: 'bg-gray-50' };
+                        const unreadClass = !n.est_lue ? 'border-indigo-500 bg-indigo-50/20' : 'border-transparent';
+                        // The dot is now a button to mark read without navigating
+                        const unreadDot = !n.est_lue ? `
+                    <button onclick="markAsReadAjax(event, this, ${n.id})"
+                            class="unread-dot w-3 h-3 bg-indigo-600 rounded-full flex-shrink-0 animate-pulse hover:scale-125 transition-transform"
+                            title="Marquer comme lu">
+                    </button>` : '';
+
+                        return `
+                <div class="notification-item-container relative">
+                    <a href="/notifications/lire/${n.id}/"
+                       class="notification-item flex items-start gap-4 px-5 py-4 hover:bg-gray-50 transition-all border-l-4 ${unreadClass}"
+                       onclick="markAsReadLocal(event, this, ${!n.est_lue})">
+                        <div class="w-10 h-10 rounded-full ${meta.bg} flex items-center justify-center flex-shrink-0 font-bold text-base ${meta.color} shadow-sm">
+                            <i class="fa-solid ${meta.icon}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[13px] text-gray-800 leading-normal font-medium">${n.message}</p>
+                            <p class="text-[11px] text-gray-400 mt-1 font-bold uppercase tracking-wider">${n.date}</p>
+                        </div>
+                    </a>
+                    <div class="absolute right-5 top-1/2 -translate-y-1/2">
+                        ${unreadDot}
+                    </div>
+                </div>`;
+                    }).join('');
+                })
+                .catch(() => { });
+        }
+
+        function markAsReadLocal(event, element, wasUnread) {
+            if (!wasUnread || !element) return;
+
+            // 1. Remove the item with a smooth slide transition
+            const container = element.closest('.notification-item-container');
+            if (container) {
+                container.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                container.style.opacity = '0';
+                container.style.transform = 'translateX(20px)';
+
+                setTimeout(() => {
+                    container.style.height = '0';
+                    container.style.margin = '0';
+                    container.style.padding = '0';
+                }, 100);
+
+                setTimeout(() => container.remove(), 450);
+            }
+
+            // 2. Decrease badge count
+            updateBadgeLocally(-1);
+        }
+
+        function updateBadgeLocally(diff) {
+            const badge = document.getElementById('notif-badge');
+            if (badge && !badge.classList.contains('hidden')) {
+                let text = badge.textContent.trim();
+                let num = (text === '9+') ? 10 : (parseInt(text) || 0);
+                let newVal = (diff === 0) ? 0 : Math.max(0, num + diff);
+
+                if (newVal <= 0) {
+                    badge.classList.add('hidden');
+                    badge.textContent = '0';
+                    // Show empty state if list is empty or clearing all
+                    setTimeout(() => {
+                        const list = document.getElementById('notif-list');
+                        if (list && (list.children.length === 0 || diff === 0)) {
+                            list.innerHTML = '<div class="py-12 px-6 text-center animate-in fade-in zoom-in duration-500"><div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200"><i class="fa-solid fa-bell-slash text-2xl"></i></div><p class="text-gray-400 text-sm font-medium">Aucune notification pour le moment</p></div>';
+                        }
+                    }, 500);
+                } else {
+                    badge.textContent = newVal > 9 ? '9+' : newVal;
+                }
+            }
+        }
+
+        function markAllAsReadAjax(event) {
+            if (event) event.preventDefault();
+
+            const list = document.getElementById('notif-list');
+            const items = list.querySelectorAll('.notification-item-container');
+
+            // 1. Exit animation for all items
+            items.forEach((item, index) => {
+                setTimeout(() => {
+                    item.style.transition = 'all 0.4s ease';
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateX(30px)';
+                }, index * 50); // Staggered exit
+            });
+
+            // 2. Clear badge
+            updateBadgeLocally(0);
+
+            // 3. Call server
+            fetch("{% url 'marquer_notifications_lues' %}?ajax=1", {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(() => {
+                    setTimeout(() => {
+                        list.innerHTML = '<div class="py-12 px-6 text-center animate-in fade-in zoom-in duration-500"><div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-200"><i class="fa-solid fa-bell-slash text-2xl"></i></div><p class="text-gray-400 text-sm font-medium">Aucune notification pour le moment</p></div>';
+                    }, 400);
+                });
+        }
+
+        function markAsReadAjax(event, element, id) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const container = element.closest('.notification-item-container');
+            const link = container.querySelector('.notification-item');
+
+            // 1. Update UI locally
+            markAsReadLocal(null, link, true);
+
+            // 2. Call server
+            fetch(`/notifications/lire/${id}/?ajax=1`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(r => r.json())
+                .catch(err => console.error("Error marking as read:", err));
+        }
+
+        // Poll every 30 seconds
+        fetchNotifications();
+        setInterval(fetchNotifications, 30000);
+
+        function showToast(message, icon = 'fa-check') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+        <div class="toast-icon">
+            <i class="fa-solid ${icon}"></i>
+        </div>
+        <span>${message}</span>
+    `;
+            container.appendChild(toast);
+
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 100);
+
+            setTimeout(() => {
+                toast.classList.add('hide');
+                setTimeout(() => toast.remove(), 500);
+            }, 8000);
+        }
+
+        function startLoading() {
+            const bar = document.getElementById('top-progress');
+            bar.style.width = '30%';
+            bar.style.opacity = '1';
+            window.loadingInterval = setInterval(() => {
+                let w = parseFloat(bar.style.width);
+                if (w < 90) bar.style.width = (w + 5) + '%';
+            }, 200);
+        }
+
+        function stopLoading() {
+            clearInterval(window.loadingInterval);
+            const bar = document.getElementById('top-progress');
+            bar.style.width = '100%';
+            setTimeout(() => {
+                bar.style.opacity = '0';
+                setTimeout(() => bar.style.width = '0%', 300);
+            }, 200);
+        }
+
+        function fireConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#6366f1', '#a855f7', '#ec4899']
+            });
+        }
+    </script>
+    {% endif %}
+
 </body>
+
 </html>
