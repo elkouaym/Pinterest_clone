@@ -90,7 +90,7 @@
                         </a>
 
                         <button class="flex items-center gap-1.5 text-gray-400 hover:text-red-500 transition-colors group/like" onclick="toggleLike(this)" data-pk="{{ post.pk }}">
-                            <i class="fa-heart {% if user.is_authenticated and post.likes.filter %}fa-solid text-red-500{% else %}fa-regular{% endif %} text-base transition-transform group-hover/like:scale-125"></i>
+                            <i class="fa-heart {% if user.is_authenticated and post.pk in liked_post_ids %}fa-solid text-red-500{% else %}fa-regular text-gray-300{% endif %} text-base transition-transform group-hover/like:scale-125"></i>
                             <span class="text-sm font-bold">{{ post.likes.count }}</span>
                         </button>
                     </div>

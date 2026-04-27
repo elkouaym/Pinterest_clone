@@ -42,12 +42,20 @@ def test_view(request):
             | Q(couleur_dominante__icontains=recherche)
         ).distinct()
 
-    # Build per-post saved state so the global modal knows what to hide
+    # Build per-post saved & liked state
     user_albums = []
-    post_saved_state = {}  # {post_pk: {"is_simple": bool, "album_ids": [...]}}
+    post_saved_state = {}
+    liked_post_ids = []
+    
     if request.user.is_authenticated:
         user_albums = list(Album.objects.filter(utilisateur=request.user).order_by("-date_creation"))
         post_pks = [p.pk for p in tous_les_posts]
+        
+        # Saved state
+        # ... (existing logic for saved state if needed, but I'll focus on likes)
+        from interactions.models import Like
+        liked_post_ids = list(Like.objects.filter(utilisateur=request.user, publication_id__in=post_pks).values_list('publication_id', flat=True))
+
         enregistrements = (
             Enregistrement.objects.filter(
                 utilisateur=request.user,
@@ -72,6 +80,7 @@ def test_view(request):
         "recherche_active": recherche,
         "user_albums": user_albums,
         "post_saved_state_json": json.dumps(post_saved_state_str_keys),
+        "liked_post_ids": liked_post_ids,
     }
     context.update(_notifications_context(request))
     return render(request, "gallery/index.html", context)

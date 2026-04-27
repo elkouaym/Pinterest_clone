@@ -260,7 +260,7 @@
 
 <body class="text-gray-900 font-sans antialiased">
 
-    <nav class="glass-nav sticky top-0 z-50 shadow-sm">
+    <nav class="glass-nav sticky top-0 z-[999] shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
 
@@ -356,8 +356,13 @@
                     {% else %}
                     <div class="flex items-center gap-3">
                         <a href="{% url 'login' %}"
-                            class="text-sm font-bold text-gray-700 hover:text-indigo-600 transition-colors">Connexion</a>
-                        <a href="{% url 'register' %}" class="btn-premium py-2 text-sm shadow-sm">S'inscrire</a>
+                            class="text-sm font-bold text-gray-600 hover:text-indigo-600 transition-colors px-4 py-2 rounded-full hover:bg-indigo-50">
+                            Connexion
+                        </a>
+                        <a href="{% url 'register' %}"
+                            class="text-sm font-bold text-white bg-indigo-600 px-5 py-2 rounded-full shadow-md hover:bg-indigo-500 hover:shadow-indigo-200 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                            S'inscrire
+                        </a>
                     </div>
                     {% endif %}
                 </div>
@@ -476,26 +481,36 @@
                 .catch(() => { });
         }
 
+
         function markAsReadLocal(event, element, wasUnread) {
             if (!wasUnread || !element) return;
 
-            // 1. Remove the item with a smooth slide transition
             const container = element.closest('.notification-item-container');
             if (container) {
-                container.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                // 1. D'abord n-khbiwha (Fade out & Slide)
+                container.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
                 container.style.opacity = '0';
-                container.style.transform = 'translateX(20px)';
+                container.style.transform = 'translateX(30px)';
 
+                // 2. Mli t-ghber, 3ad n-seghrou l-blassa (Collapse) bach lokhrin i-tl3ou b-chwiya
                 setTimeout(() => {
-                    container.style.height = '0';
-                    container.style.margin = '0';
-                    container.style.padding = '0';
-                }, 100);
+                    // Fixer la hauteur pour l'animation
+                    container.style.height = container.offsetHeight + 'px';
+                    container.offsetHeight; // Force reflow
 
-                setTimeout(() => container.remove(), 450);
+                    container.style.transition = 'height 0.3s ease, margin 0.3s ease, padding 0.3s ease';
+                    container.style.overflow = 'hidden';
+                    container.style.height = '0px';
+                    container.style.marginTop = '0px';
+                    container.style.marginBottom = '0px';
+                    container.style.paddingTop = '0px';
+                    container.style.paddingBottom = '0px';
+                }, 300); // Kantsennaw 300ms 7ta t-ghber
+
+                // 3. N-ms7ouha mn l'HTML b-merra
+                setTimeout(() => container.remove(), 600);
             }
 
-            // 2. Decrease badge count
             updateBadgeLocally(-1);
         }
 

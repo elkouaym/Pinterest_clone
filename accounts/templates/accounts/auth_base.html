@@ -14,8 +14,8 @@
         :root {
             --brand-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
         }
-        body { 
-            font-family: 'Outfit', sans-serif; 
+        body {
+            font-family: 'Outfit', sans-serif;
             background: #f8fafc;
         }
 
@@ -53,7 +53,7 @@
             outline: none;
             color: #1e293b;
         }
-        .input-field:focus { 
+        .input-field:focus {
             background: white;
             border-color: #6366f1;
             transform: scale(1.02);
@@ -77,14 +77,14 @@
             transition: all 0.5s ease;
             box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.4);
         }
-        .btn-primary:hover { 
+        .btn-primary:hover {
             background-position: right center;
-            transform: translateY(-3px) scale(1.02); 
-            box-shadow: 0 25px 35px -10px rgba(99, 102, 241, 0.5); 
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 25px 35px -10px rgba(99, 102, 241, 0.5);
         }
 
         .floating-shape {
-            position: absolute;
+            position: fixed;
             background: rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(5px);
             border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
@@ -111,21 +111,22 @@
         }
     </style>
 </head>
-<body class="auth-elite-bg min-h-screen flex items-center justify-center p-4 relative overflow-hidden py-12">
+<div class="auth-elite-bg min-h-screen w-full flex flex-col items-center justify-center p-4 py-12 overflow-y-auto relative">
 
     <!-- Floating shapes -->
-    <div class="floating-shape w-[500px] h-[500px] -top-40 -left-40" style="animation-delay: 0s;"></div>
-    <div class="floating-shape w-96 h-96 top-1/2 -right-20 opacity-30" style="animation-delay: 4s;"></div>
-    <div class="floating-shape w-32 h-32 bottom-10 left-1/4" style="animation-delay: 4s;"></div>
+    <div class="floating-shape fixed w-[500px] h-[500px] -top-40 -left-40 z-0" style="animation-delay: 0s;"></div>
+    <div class="floating-shape fixed w-96 h-96 top-1/2 -right-20 opacity-30 z-0" style="animation-delay: 4s;"></div>
+    <div class="floating-shape fixed w-32 h-32 bottom-10 left-1/4 z-0" style="animation-delay: 4s;"></div>
 
-    <div class="relative z-10 w-full {% block form_width %}max-w-md{% endblock %}">
+    <div class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center p-4 py-12 overflow-y-auto">
         <!-- Logo -->
         <div class="text-center mb-6">
-            <a href="/" class="inline-flex items-center gap-2">
-                <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg">
-                    <i class="fa-solid fa-images text-indigo-600 text-lg"></i>
-                </div>
-                <span class="logo-text" style="-webkit-text-fill-color: white; font-weight: 800;">PinGallery</span>
+            <a href="/" class="inline-flex items-center gap-3">
+                <!-- APRÈS -->
+    <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg transition-transform hover:rotate-12">
+        <i class="fa-solid fa-bolt-lightning text-xl"></i>
+    </div>
+    <span class="logo-text">Pin<span style="color: #c4b5fd;">Gallery</span></span>
             </a>
         </div>
 

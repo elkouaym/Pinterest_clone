@@ -53,13 +53,25 @@
                     Créateur Élite
                 </span>
                 {% endif %}
+
                 {% if is_owner %}
                 <button onclick="document.getElementById('editModal').classList.add('open')"
                     class="btn-glass px-5 py-2 text-[11px] font-black rounded-full uppercase tracking-[0.2em] shadow-sm transition-all flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                     Modifier le profil
                 </button>
+                {% elif user.is_authenticated %}
+                <button onclick="toggleFollowProfil(this)" data-username="{{ profil_user.username }}"
+                    class="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all duration-300 shadow-lg active:scale-95
+                    {% if je_suis %}bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200 shadow-gray-200/50{% else %}bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200/50 hover:shadow-indigo-300/50{% endif %}">
+                    {% if je_suis %}
+                    <i class="fa-solid fa-user-minus"></i> Abonné
+                    {% else %}
+                    <i class="fa-solid fa-user-plus"></i> Suivre
+                    {% endif %}
+                </button>
                 {% endif %}
+
             </div>
 
             {% if profil.bio %}
@@ -78,10 +90,12 @@
                 </div>
 
                 <!-- Albums -->
+                 {% if is_owner %}
                 <div class="text-center group cursor-pointer">
                     <div class="text-3xl font-black text-gray-900 group-hover:text-indigo-600 transition-all duration-300 transform group-hover:scale-110">{{ albums.count }}</div>
                     <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-2 group-hover:text-gray-600 transition-colors">Albums</div>
                 </div>
+                {% endif %}
 
                 <!-- Abonnés avec tooltip -->
                 <div class="text-center group cursor-pointer relative">
@@ -187,41 +201,45 @@
 
     /* Professional Modal - Facebook Style */
     .edit-modal {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.8);
-        backdrop-filter: blur(8px);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        padding: 1rem;
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);  /* blanc au lieu de noir */
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    overflow-y: auto;  /* scroll sur l'overlay pas sur le body */
     }
     .edit-modal.open { display: flex; }
+
     .modal-card {
         background: white;
         width: 100%;
-        max-width: 650px;
+        max-width: 580px;
         border-radius: 2.5rem;
-        box-shadow: 0 40px 100px -20px rgba(0,0,0,0.4);
+        box-shadow: 0 25px 60px -10px rgba(0,0,0,0.15);
         padding: 2.5rem;
-        max-height: 90vh;
-        overflow-y: auto;
+        border: 1px solid rgba(0,0,0,0.06);
+        margin: auto;  /* centré même si scroll */
     }
     .modal-input {
         width: 100%;
-        padding: 1rem 1.25rem;
+        padding: 0.875rem 1.25rem;
         border: 2px solid #f1f5f9;
-        border-radius: 1.25rem;
+        border-radius: 1rem;
         background: #f8fafc;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
+        font-family: 'Outfit', sans-serif;
         transition: all 0.2s;
         outline: none;
+        color: #1e293b;
     }
     .modal-input:focus {
         border-color: #6366f1;
         background: white;
-        box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
     }
 </style>
 
@@ -229,11 +247,14 @@
 <div class="max-w-7xl mx-auto px-4 mb-10 overflow-x-auto">
     <div class="flex gap-4 justify-center md:justify-start border-b border-gray-100">
         <button class="tab-btn active" onclick="showTab('photos', this)">Photos</button>
+        {% if is_owner %}
         <button class="tab-btn" onclick="showTab('albums', this)">Albums</button>
         <button class="tab-btn" onclick="showTab('enregistres', this)">Enregistrements</button>
+        {% endif %}
     </div>
 </div>
 
+{% if is_owner %}
 <!-- Tab: Albums -->
 <div id="tab-albums" class="hidden">
     {% if albums %}
@@ -276,8 +297,8 @@
     <p class="text-center text-gray-400 py-20 text-lg">Aucun album pour le moment.</p>
     {% endif %}
 </div>
+{% endif %}
 
-<!-- Tab: Photos -->
 <!-- Tab: Photos -->
 <div id="tab-photos" class="">
     {% if publications %}
@@ -325,7 +346,7 @@
     {% endif %}
 </div>
 
-<!-- Tab: Enregistrements -->
+{% if is_owner %}
 <!-- Tab: Enregistrements -->
 <div id="tab-enregistres" class="hidden">
     {% if enregistrements %}
@@ -381,82 +402,100 @@
     </div>
     {% endif %}
 </div>
+{% endif %}
 
 <!-- Modal Édition Profil -->
 {% if is_owner %}
 <div id="editModal" class="edit-modal" onclick="closeModal(event)">
-    <div class="modal-card">
-        <h2 class="text-2xl font-black text-gray-900 mb-8">Modifier le profil</h2>
-        <form method="POST" enctype="multipart/form-data" class="space-y-8">
+    <div class="modal-card" onclick="event.stopPropagation()">
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-black text-gray-900">Modifier le profil</h2>
+            <button onclick="document.getElementById('editModal').classList.remove('open')"
+                class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-all">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
             {% csrf_token %}
 
-            <!-- Section Photo de Couverture -->
+            <!-- Couverture -->
             <div>
-                <div class="flex items-center justify-between mb-4">
-                    <label class="text-sm font-bold text-gray-700 uppercase tracking-widest">Photo de Couverture</label>
-                    <label for="id_couverture" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">Modifier</label>
-                </div>
-                <div class="h-32 w-full bg-gray-100 rounded-2xl overflow-hidden relative group/modal-cov border-2 border-dashed border-gray-200">
-                    {% if profil.couverture %}
-                        <img id="modal-couverture-preview" src="{{ profil.couverture.url }}" class="w-full h-full object-cover">
-                    {% else %}
-                        <div id="modal-couverture-placeholder" class="w-full h-full flex items-center justify-center text-gray-300">
-                            <i class="fa-solid fa-image text-3xl"></i>
+                <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Photo de couverture</label>
+                <label for="id_couverture" class="block cursor-pointer group/cov">
+                    <div class="h-36 w-full bg-gray-50 rounded-2xl overflow-hidden relative border-2 border-dashed border-gray-200 group-hover/cov:border-indigo-400 transition-all">
+                        {% if profil.couverture %}
+                            <img id="modal-couverture-preview" src="{{ profil.couverture.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <div id="modal-couverture-placeholder" class="w-full h-full flex flex-col items-center justify-center text-gray-300 gap-2">
+                                <i class="fa-solid fa-image text-3xl"></i>
+                                <span class="text-xs font-bold">Cliquer pour ajouter</span>
+                            </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/cov:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="text-white text-xs font-black bg-black/40 px-3 py-1.5 rounded-full">
+                                <i class="fa-solid fa-camera mr-1"></i> Changer
+                            </span>
                         </div>
-                    {% endif %}
+                    </div>
                     <input type="file" name="couverture" id="id_couverture" accept="image/*" class="hidden"
                            onchange="previewImage(this, 'modal-couverture-preview', 'modal-couverture-placeholder')">
+                </label>
+            </div>
+
+            <!-- Avatar + Bio côte à côte -->
+            <div class="flex gap-5 items-start">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Avatar</label>
+                    <label for="id_avatar_modal" class="cursor-pointer group/av block">
+                        <div class="w-20 h-20 rounded-2xl overflow-hidden bg-gray-100 relative border-2 border-gray-200 group-hover/av:border-indigo-400 transition-all">
+                            {% if profil.avatar %}
+                                <img id="modal-avatar-preview" src="{{ profil.avatar.url }}" class="w-full h-full object-cover object-center">
+                            {% else %}
+                                <div id="modal-avatar-placeholder" class="w-full h-full flex items-center justify-center text-gray-300">
+                                    <i class="fa-solid fa-user text-2xl"></i>
+                                </div>
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/av:opacity-100 transition-opacity flex items-center justify-center">
+                                <i class="fa-solid fa-camera text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <input type="file" name="avatar" id="id_avatar_modal" accept="image/*" class="hidden"
+                               onchange="previewImage(this, 'modal-avatar-preview', 'modal-avatar-placeholder')">
+                    </label>
+                </div>
+
+                <!-- Bio -->
+                <div class="flex-1">
+                    <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Biographie</label>
+                    <textarea name="bio" rows="4" class="modal-input resize-none w-full">{{ profil.bio }}</textarea>
                 </div>
             </div>
 
-            <!-- Section Infos de base -->
-            <div class="mb-6">
-                <label class="text-sm font-bold text-gray-700 uppercase tracking-widest block mb-4">Nom d'utilisateur</label>
+            <!-- Username -->
+            <div>
+                <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Nom d'utilisateur</label>
                 <input type="text" name="username" value="{{ profil_user.username }}" class="modal-input" required>
             </div>
 
-            <!-- Section Avatar -->
-            <div class="flex items-start gap-6">
-                <div class="flex-shrink-0">
-                    <label class="text-sm font-bold text-gray-700 uppercase tracking-widest block mb-4">Avatar</label>
-                    <div class="w-24 h-24 rounded-full border-4 border-indigo-50 overflow-hidden bg-gray-100 relative group/modal-av cursor-pointer"
-                         onclick="document.getElementById('id_avatar_modal').click()">
-                        {% if profil.avatar %}
-                            <img id="modal-avatar-preview" src="{{ profil.avatar.url }}" class="w-full h-full rounded-full object-cover object-center aspect-square">
-                        {% else %}
-                            <div id="modal-avatar-placeholder" class="w-full h-full flex items-center justify-center text-gray-300">
-                                <i class="fa-solid fa-user text-2xl"></i>
-                            </div>
-                        {% endif %}
-                        <input type="file" name="avatar" id="id_avatar_modal" accept="image/*" class="hidden"
-                               onchange="previewImage(this, 'modal-avatar-preview', 'modal-avatar-placeholder')">
-                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover/modal-av:opacity-100 transition-opacity flex items-center justify-center text-white">
-                            <i class="fa-solid fa-camera"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex-1">
-                    <label class="text-sm font-bold text-gray-700 uppercase tracking-widest block mb-4">Biographie</label>
-                    <textarea name="bio" rows="4" class="modal-input resize-none">{{ profil.bio }}</textarea>
-                </div>
-            </div>
-
-            <!-- Actions Footer -->
-            <div class="pt-6 border-t border-gray-100 flex gap-4">
+            <!-- Actions -->
+            <div class="flex gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('editModal').classList.remove('open')"
-                    class="flex-1 py-4 bg-gray-100 text-gray-600 font-bold rounded-2xl hover:bg-gray-200 transition-all uppercase text-xs tracking-widest">
+                    class="flex-1 py-3.5 bg-gray-100 text-gray-600 font-bold rounded-2xl hover:bg-gray-200 transition-all text-sm">
                     Annuler
                 </button>
                 <button type="submit"
-                    class="flex-1 py-4 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 uppercase text-xs tracking-widest">
-                    Sauvegarder les modifications
+                    class="flex-1 py-3.5 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 text-sm">
+                    <i class="fa-solid fa-check mr-1"></i> Sauvegarder
                 </button>
             </div>
         </form>
     </div>
 </div>
 {% endif %}
-
 <script>
 function showTab(tab, btn) {
     document.getElementById('tab-albums').classList.add('hidden');

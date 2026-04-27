@@ -55,17 +55,20 @@ def ajouter_commentaire(request, pk):
     publication = get_object_or_404(Publication, pk=pk)
     contenu = request.POST.get("contenu", "").strip()
     if contenu:
-        Commentaire.objects.create(
+        # 1. N-cheddou l'commentaire f' variable
+        nouveau_commentaire = Commentaire.objects.create(
             utilisateur=request.user,
             publication=publication,
             contenu=contenu,
         )
+
+        # 2. N-zidou l'ID dyal l'commentaire f' l'URL (lien)
         _creer_notification(
             utilisateur=publication.utilisateur,
             expediteur=request.user,
             type_="comment",
             message=f"{request.user.username} a commente \"{publication.titre}\" : \"{contenu[:60]}\"",
-            lien=f"/publication/{publication.pk}/",
+            lien=f"/publication/{publication.pk}/#comment-{nouveau_commentaire.pk}", # <-- Hna zedna l'Anchor
         )
     return redirect("publication_detail", pk=pk)
 
