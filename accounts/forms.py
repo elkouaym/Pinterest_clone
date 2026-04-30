@@ -9,7 +9,7 @@ User = get_user_model()
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={'placeholder': 'Votre adresse email'})
+        widget=forms.EmailInput(attrs={})
     )
     avatar = forms.ImageField(
         required=False,
@@ -18,14 +18,14 @@ class RegisterForm(UserCreationForm):
     bio = forms.CharField(
         required=False,
         max_length=500,
-        widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Parlez-nous de vous...'})
+        widget=forms.Textarea(attrs={'rows': 3})
     )
 
     class Meta:
         model = User
         fields = ['username', 'email', 'password1', 'password2', 'avatar', 'bio']
         widgets = {
-            'username': forms.TextInput(attrs={'placeholder': "Nom d'utilisateur"}),
+            'username': forms.TextInput(attrs={}),
         }
 
     def save(self, commit=True):
@@ -44,20 +44,43 @@ class RegisterForm(UserCreationForm):
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
-        widget=forms.TextInput(attrs={'placeholder': "Nom d'utilisateur"})
+        widget=forms.TextInput(attrs={})
     )
     password = forms.CharField(
-        widget=forms.PasswordInput(attrs={'placeholder': 'Mot de passe'})
+        widget=forms.PasswordInput(attrs={})
     )
 
 
 class ProfilForm(forms.ModelForm):
+    username = forms.CharField(
+        max_length=150, 
+        required=True,
+        widget=forms.TextInput(attrs={'class': 'modal-input', 'placeholder': 'Nom d\'utilisateur'})
+    )
+
     class Meta:
         model = Profil
-        fields = ['avatar', 'bio']
+        fields = ['avatar', 'couverture', 'bio']
         widgets = {
-            'bio': forms.Textarea(attrs={'rows': 4, 'placeholder': 'Parlez-nous de vous...'}),
+            'bio': forms.Textarea(attrs={'rows': 4, 'class': 'modal-input'}),
             'avatar': forms.FileInput(attrs={'accept': 'image/*'}),
+            'couverture': forms.FileInput(attrs={'accept': 'image/*'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.utilisateur:
+            self.fields['username'].initial = self.instance.utilisateur.username
+
+    def save(self, commit=True):
+        profil = super().save(commit=False)
+        new_username = self.cleaned_data.get('username')
+        if new_username:
+            profil.utilisateur.username = new_username
+            if commit:
+                profil.utilisateur.save()
+        if commit:
+            profil.save()
+        return profil
 
 

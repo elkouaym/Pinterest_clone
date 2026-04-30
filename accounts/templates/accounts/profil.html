@@ -3,350 +3,504 @@
 
 {% block title %}{{ profil_user.username }} — PinGallery{% endblock %}
 
-{% block content %}
-<style>
-    .profile-banner {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-    .avatar-ring {
-        border: 4px solid white;
-        box-shadow: 0 8px 32px rgba(99,102,241,0.3);
-    }
-    .stat-card {
-        text-align: center;
-        transition: transform 0.2s;
-    }
-    .stat-card:hover { transform: translateY(-2px); }
-    .album-card {
-        border-radius: 1.25rem;
-        overflow: hidden;
-        transition: all 0.3s;
-        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    }
-    .album-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 32px rgba(0,0,0,0.15);
-    }
-    .pin-card {
-        border-radius: 1rem;
-        overflow: hidden;
-        transition: all 0.3s;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    }
-    .pin-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-    }
-    .masonry {
-        columns: 3;
-        column-gap: 1rem;
-    }
-    @media (max-width: 768px) {
-        .masonry { columns: 2; }
-        .album-grid-outer { grid-template-columns: repeat(2, 1fr) !important; }
-    }
-    .masonry .pin-card { break-inside: avoid; margin-bottom: 1rem; }
-    .tab-btn {
-        padding: 0.625rem 1.5rem;
-        border-radius: 100px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        transition: all 0.2s;
-        cursor: pointer;
-        border: none;
-        background: transparent;
-        color: #6b7280;
-    }
-    .tab-btn.active {
-        background: #6366f1;
-        color: white;
-        box-shadow: 0 4px 12px rgba(99,102,241,0.35);
-    }
-    .tab-btn:not(.active):hover { background: #f3f4f6; color: #374151; }
-    .edit-modal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.5);
-        backdrop-filter: blur(4px);
-        z-index: 1000;
-        align-items: center;
-        justify-content: center;
-    }
-    .edit-modal.open { display: flex; }
-    .modal-card {
-        background: white;
-        border-radius: 1.5rem;
-        padding: 2rem;
-        width: 100%;
-        max-width: 480px;
-        box-shadow: 0 24px 64px rgba(0,0,0,0.2);
-    }
-</style>
+{% block content %}<!-- Profile Banner -->
+<div class="rounded-[2.5rem] mb-0 relative overflow-hidden group/banner shadow-2xl"
+     style="height: 480px; margin: -2rem -2rem 0;">
+    {% if profil.couverture %}
+        <img src="{{ profil.couverture.url }}" class="w-full h-full object-cover cursor-zoom-in hover:scale-105 transition-transform duration-700" onclick="openPhoto('{{ profil.couverture.url }}')">
+    {% else %}
+        <div class="w-full h-full" style="background: var(--brand-gradient);">
+            <div class="absolute inset-0 opacity-20">
+                <div class="absolute top-0 left-0 w-full h-full" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 40px 40px;"></div>
+            </div>
+        </div>
+    {% endif %}
+    <div class="absolute inset-0 bg-black/20 group-hover/banner:bg-black/40 transition-colors"></div>
 
-<!-- Profile Banner -->
-<div class="profile-banner rounded-3xl mb-0 relative" style="height: 200px; margin: -2rem -2rem 0;">
-    <div class="absolute inset-0 overflow-hidden" style="border-radius: 0;">
-        <div style="position:absolute; width:300px; height:300px; background:rgba(255,255,255,0.05); border-radius:50%; top:-100px; right:-80px;"></div>
-        <div style="position:absolute; width:200px; height:200px; background:rgba(255,255,255,0.07); border-radius:50%; bottom:-60px; left:10%;"></div>
-    </div>
+    {# Redundant buttons removed to centralize editing #}
 </div>
 
-<!-- Profile Card -->
-<div class="bg-white rounded-3xl shadow-lg mx-0 px-8 pt-0 pb-8 mb-8 relative" style="margin-top: -5rem;">
-    <div class="flex flex-col md:flex-row items-start md:items-end gap-6 pt-4">
+<!-- Profile Main Card -->
+<div class="max-w-6xl mx-auto px-4">
+    <div class="relative bg-white/70 backdrop-blur-2xl rounded-[3rem] shadow-2xl p-12 pb-8 mb-12 border border-white/40" style="margin-top: -10rem;">
 
-        <!-- Avatar -->
-        <div class="relative flex-shrink-0" style="margin-top: -3rem;">
-            <div class="w-28 h-28 rounded-full avatar-ring overflow-hidden bg-gradient-to-br from-indigo-100 to-purple-100">
-                {% if profil.avatar %}
-                    <img src="{{ profil.avatar.url }}" alt="Avatar" class="w-full h-full object-cover">
-                {% else %}
-                    <div class="w-full h-full flex items-center justify-center">
-                        <i class="fa-solid fa-user text-indigo-400 text-4xl"></i>
-                    </div>
+        <div class="flex flex-col items-center text-center">
+            <!-- Avatar Overlay -->
+            <div class="relative -mt-40 mb-8">
+                <div class="w-56 h-56 rounded-full border-8 border-white overflow-hidden bg-white shadow-2xl relative group/avatar aspect-square">
+                    {% if profil.avatar %}
+                        <img src="{{ profil.avatar.url }}" alt="Avatar" class="w-full h-full rounded-full object-cover object-center aspect-square cursor-zoom-in hover:scale-110 transition-transform duration-500" onclick="openPhoto('{{ profil.avatar.url }}')">
+                    {% else %}
+                        <div class="w-full h-full bg-indigo-50 flex items-center justify-center text-indigo-200">
+                            <i class="fa-solid fa-user text-6xl"></i>
+                        </div>
+                    {% endif %}
+
+                    {# Redundant camera overlay removed #}
+                </div>
+                {% if profil_user.is_active %}
+                <div class="absolute bottom-4 right-4 w-8 h-8 bg-green-500 border-4 border-white rounded-full shadow-lg"></div>
                 {% endif %}
             </div>
-            {% if is_owner %}
-            <button onclick="document.getElementById('editModal').classList.add('open')"
-                class="absolute bottom-0 right-0 w-8 h-8 bg-indigo-600 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-indigo-700 transition-colors">
-                <i class="fa-solid fa-pen text-xs"></i>
-            </button>
-            {% endif %}
-        </div>
 
-        <!-- Info -->
-        <div class="flex-1">
-            <div class="flex flex-wrap items-center gap-3 mb-2">
-                <h1 class="text-2xl font-bold text-gray-900">{{ profil_user.username }}</h1>
-                {% if profil_user.first_name or profil_user.last_name %}
-                <span class="text-gray-400 text-lg">{{ profil_user.get_full_name }}</span>
+            <!-- Profile Info -->
+            <h1 class="text-5xl font-black text-gray-900 tracking-tight mb-4 uppercase">{{ profil_user.username }}</h1>
+
+            <div class="flex flex-wrap items-center justify-center gap-4 mb-8">
+                {% if profil.est_elite %}
+                <span onclick="showEliteInfo()" class="badge-elite px-5 py-2 text-white text-[11px] font-black rounded-full uppercase tracking-[0.2em] shadow-xl shadow-indigo-200 flex items-center gap-2 cursor-help transform hover:scale-105 active:scale-95 transition-all">
+                    <i class="fa-solid fa-crown text-[10px]"></i>
+                    Créateur Élite
+                </span>
                 {% endif %}
+
+                {% if is_owner %}
+                <button onclick="document.getElementById('editModal').classList.add('open')"
+                    class="btn-glass px-5 py-2 text-[11px] font-black rounded-full uppercase tracking-[0.2em] shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                    Modifier le profil
+                </button>
+                {% elif user.is_authenticated %}
+                <button onclick="toggleFollowProfil(this)" data-username="{{ profil_user.username }}"
+                    class="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all duration-300 shadow-lg active:scale-95
+                    {% if je_suis %}bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200 shadow-gray-200/50{% else %}bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200/50 hover:shadow-indigo-300/50{% endif %}">
+                    {% if je_suis %}
+                    <i class="fa-solid fa-user-minus"></i> Abonné
+                    {% else %}
+                    <i class="fa-solid fa-user-plus"></i> Suivre
+                    {% endif %}
+                </button>
+                {% endif %}
+
             </div>
+
             {% if profil.bio %}
-            <p class="text-gray-500 text-sm max-w-lg mb-3">{{ profil.bio }}</p>
+            <p class="text-gray-600 text-lg max-w-2xl leading-relaxed font-medium mb-8">
+                {{ profil.bio }}
+            </p>
             {% endif %}
 
-            <!-- Stats -->
-            <div class="flex gap-6">
-                <div class="stat-card">
-                    <div class="text-xl font-bold text-gray-900">{{ total_publications }}</div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Images</div>
-                </div>
-                <div class="stat-card">
-                    <div class="text-xl font-bold text-gray-900">{{ albums.count }}</div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Albums</div>
-                </div>
-                <div class="stat-card">
-                    <div id="nb-abonnes" class="text-xl font-bold text-gray-900">{{ nb_abonnes }}</div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Abonnés</div>
-                </div>
-                <div class="stat-card">
-                    <div class="text-xl font-bold text-gray-900">{{ nb_abonnements }}</div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wide">Abonnements</div>
-                </div>
-            </div>
-        </div>
+            <!-- Social Stats -->
+            <div class="flex gap-8 sm:gap-16 border-t border-gray-100 pt-10 w-full justify-center flex-wrap">
 
-        <!-- Actions -->
-        <div class="flex gap-2">
-        {% if is_owner %}
-            <a href="{% url 'creer_album' %}"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl font-semibold text-sm hover:bg-indigo-700 transition-colors shadow-md">
-                <i class="fa-solid fa-plus"></i> Nouvel album
-            </a>
-            <a href="{% url 'ajouter_publication' %}"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-colors">
-                <i class="fa-solid fa-camera"></i> Ajouter
-            </a>
-        {% elif user.is_authenticated %}
-            <!-- Follow/Unfollow button -->
-            <button id="profil-follow-btn"
-                class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-sm
-                {% if je_suis %}bg-gray-100 text-gray-700 hover:bg-red-50 hover:text-red-600 border border-gray-200{% else %}bg-indigo-600 text-white hover:bg-indigo-700{% endif %}"
-                data-username="{{ profil_user.username }}"
-                onclick="toggleFollowProfil(this)">
-                {% if je_suis %}
-                <i class="fa-solid fa-user-minus"></i> Abonné
-                {% else %}
-                <i class="fa-solid fa-user-plus"></i> Suivre
-                {% endif %}
-            </button>
-        {% endif %}
-        </div>
-    </div>
-</div>
+                <!-- Publications -->
+                <div class="text-center group cursor-pointer">
+                    <div class="text-3xl font-black text-gray-900 group-hover:text-indigo-600 transition-all duration-300 transform group-hover:scale-110">{{ total_publications }}</div>
+                    <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-2 group-hover:text-gray-600 transition-colors">Publications</div>
+                </div>
 
-<!-- Tabs -->
-<div class="flex gap-2 mb-8 bg-white rounded-2xl p-2 shadow-sm inline-flex">
-    <button class="tab-btn active" onclick="showTab('albums', this)">
-        <i class="fa-solid fa-images mr-2"></i>Albums ({{ albums.count }})
-    </button>
-    <button class="tab-btn" onclick="showTab('photos', this)">
-        <i class="fa-solid fa-photo-film mr-2"></i>Photos ({{ total_publications }})
-    </button>
-</div>
-
-<!-- Tab: Albums -->
-<div id="tab-albums">
-    {% if albums %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 album-grid-outer">
-        {% for album in albums %}
-        <a href="{% url 'album_detail' album.pk %}" class="album-card bg-white group block">
-
-            <!-- Couverture -->
-            <div class="relative bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden" style="aspect-ratio:1; border-radius: 1.25rem 1.25rem 0 0;">
-                {% if album.image_couverture %}
-                    <img src="{{ album.image_couverture }}" alt="{{ album.nom }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                {% else %}
-                    <div class="flex items-center justify-center h-full">
-                        <i class="fa-solid fa-images text-gray-300 text-5xl"></i>
-                    </div>
+                <!-- Albums -->
+                 {% if is_owner %}
+                <div class="text-center group cursor-pointer">
+                    <div class="text-3xl font-black text-gray-900 group-hover:text-indigo-600 transition-all duration-300 transform group-hover:scale-110">{{ albums.count }}</div>
+                    <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-2 group-hover:text-gray-600 transition-colors">Albums</div>
+                </div>
                 {% endif %}
 
-                <!-- Badge nombre photos -->
-                <div class="absolute top-3 right-3 bg-black/60 text-white text-xs font-semibold px-2.5 py-1 rounded-full backdrop-blur-sm">
-                    {{ album.nombre_publications }} photo{% if album.nombre_publications > 1 %}s{% endif %}
-                </div>
-            </div>
+                <!-- Abonnés avec tooltip -->
+                <div class="text-center group cursor-pointer relative">
+                    <div id="nb-abonnes" class="text-3xl font-black text-gray-900 group-hover:text-indigo-600 transition-all duration-300 transform group-hover:scale-110">{{ nb_abonnes }}</div>
+                    <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-2 group-hover:text-gray-600 transition-colors">Abonnés</div>
 
-            <!-- Infos album -->
-            <div class="p-4">
-                <h3 class="font-bold text-gray-900 text-lg mb-1 truncate">{{ album.nom }}</h3>
-                {% if album.description %}
-                <p class="text-gray-400 text-sm line-clamp-2">{{ album.description }}</p>
-                {% endif %}
-                <div class="flex items-center justify-between mt-3">
-                    <span class="text-xs text-gray-400">
-                        <i class="fa-regular fa-calendar mr-1"></i>{{ album.date_creation|date:"d M Y" }}
-                    </span>
-                    {% if is_owner %}
-                    <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <a href="{% url 'modifier_album' album.pk %}"
-                            onclick="event.stopPropagation()"
-                            class="text-indigo-400 hover:text-indigo-600 text-sm">
-                                <i class="fa-solid fa-pen"></i>
-                        </a>
-                        <form method="POST" action="{% url 'supprimer_album' album.pk %}"
-                              onsubmit="return confirm('Supprimer cet album ?')"
-                              onclick="event.stopPropagation()">
-                            {% csrf_token %}
-                            <button type="submit" class="text-red-400 hover:text-red-600 text-sm">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </form>
+                    <!-- Tooltip abonnés -->
+                    {% if liste_abonnes %}
+                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-52 bg-white rounded-2xl shadow-2xl border border-gray-100 p-3 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 translate-y-2 group-hover:translate-y-0 z-50">
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1">Abonnés récents</p>
+                        <div class="space-y-1.5">
+                            {% for abo in liste_abonnes|slice:":5" %}
+                            <a href="{% url 'profil' abo.suiveur.username %}" class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-indigo-50 transition-colors pointer-events-auto">
+                                <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-indigo-100 border border-white shadow-sm">
+                                    {% if abo.suiveur.profil.avatar %}
+                                        <img src="{{ abo.suiveur.profil.avatar.url }}" class="w-full h-full rounded-full object-cover object-center aspect-square">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-indigo-500 text-[10px] font-black">{{ abo.suiveur.username|make_list|first|upper }}</div>
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-bold text-gray-700 truncate">{{ abo.suiveur.username }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% if nb_abonnes > 5 %}
+                        <p class="text-[9px] text-gray-400 font-bold text-center mt-2">+{{ nb_abonnes|add:"-5" }} autres</p>
+                        {% endif %}
+                        <!-- Petite flèche -->
+                        <div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r border-b border-gray-100 rotate-45"></div>
                     </div>
                     {% endif %}
                 </div>
-            </div>
-        </a>
-        {% endfor %}
-    </div>
 
-    {% else %}
-    <div class="text-center py-20 bg-white rounded-3xl shadow-sm">
-        <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="fa-solid fa-images text-indigo-400 text-3xl"></i>
+                <!-- Abonnements avec tooltip -->
+                <div class="text-center group cursor-pointer relative">
+                    <div class="text-3xl font-black text-gray-900 group-hover:text-indigo-600 transition-all duration-300 transform group-hover:scale-110">{{ nb_abonnements }}</div>
+                    <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mt-2 group-hover:text-gray-600 transition-colors">Abonnements</div>
+
+                    <!-- Tooltip abonnements -->
+                    {% if liste_abonnements %}
+                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-52 bg-white rounded-2xl shadow-2xl border border-gray-100 p-3 opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 translate-y-2 group-hover:translate-y-0 z-50">
+                        <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1">Abonnements récents</p>
+                        <div class="space-y-1.5">
+                            {% for abo in liste_abonnements %}
+                            <a href="{% url 'profil' abo.suivi.username %}" class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-indigo-50 transition-colors pointer-events-auto">
+                                <div class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-indigo-100 border border-white shadow-sm">
+                                    {% if abo.suivi.profil.avatar %}
+                                        <img src="{{ abo.suivi.profil.avatar.url }}" class="w-full h-full rounded-full object-cover object-center aspect-square">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-indigo-500 text-[10px] font-black">{{ abo.suivi.username|make_list|first|upper }}</div>
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs font-bold text-gray-700 truncate">{{ abo.suivi.username }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% if nb_abonnements > 10 %}
+                        <p class="text-[9px] text-gray-400 font-bold text-center mt-2">+{{ nb_abonnements|add:"-10" }} autres</p>
+                        {% endif %}
+                        <!-- Petite flèche -->
+                        <div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white border-r border-b border-gray-100 rotate-45"></div>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
         </div>
-        <h3 class="text-xl font-bold text-gray-800 mb-2">Aucun album encore</h3>
-        <p class="text-gray-400 text-sm mb-6">Organisez vos photos en collections thématiques</p>
-        {% if is_owner %}
-        <a href="{% url 'creer_album' %}"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors shadow-md">
-            <i class="fa-solid fa-plus"></i> Créer mon premier album
-        </a>
-        {% endif %}
     </div>
-    {% endif %}
 </div>
 
-<!-- Tab: Photos sans album -->
-<div id="tab-photos" class="hidden">
-    {% if publications_sans_album %}
-    <div class="masonry">
-        {% for pub in publications_sans_album %}
-        <a href="{% url 'publication_detail' pub.pk %}" class="pin-card block bg-white">
-            <img src="{{ pub.image.url }}" alt="{{ pub.titre }}" class="w-full block">
-            <div class="p-3">
-                <h4 class="font-semibold text-gray-800 text-sm truncate">{{ pub.titre }}</h4>
-                {% if pub.tags.all %}
-                <div class="flex flex-wrap gap-1 mt-2">
-                    {% for tag in pub.tags.all|slice:":2" %}
-                    <span class="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full">{{ tag.nom }}</span>
-                    {% endfor %}
+<!-- Extra UI for Profile -->
+<div id="photoModal" class="fixed inset-0 z-[200] bg-black/95 hidden flex items-center justify-center animate-in fade-in duration-300" onclick="this.classList.add('hidden')">
+    <img id="fullPhoto" src="" class="max-w-full max-h-full object-contain shadow-2xl animate-in zoom-in-95 duration-300">
+    <button class="absolute top-10 right-10 text-white text-5xl opacity-40 hover:opacity-100 transition-opacity">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
+
+<style>
+    .tab-btn {
+        position: relative;
+        padding: 1rem 1.5rem;
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #64748b;
+        transition: all 0.3s;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .tab-btn.active { color: #4f46e5; }
+    .tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 20%;
+        width: 60%;
+        height: 5px;
+        background: #4f46e5;
+        border-radius: 99px;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Professional Modal - Facebook Style */
+    .edit-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);  /* blanc au lieu de noir */
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+    overflow-y: auto;  /* scroll sur l'overlay pas sur le body */
+    }
+    .edit-modal.open { display: flex; }
+
+    .modal-card {
+        background: white;
+        width: 100%;
+        max-width: 580px;
+        border-radius: 2.5rem;
+        box-shadow: 0 25px 60px -10px rgba(0,0,0,0.15);
+        padding: 2.5rem;
+        border: 1px solid rgba(0,0,0,0.06);
+        margin: auto;  /* centré même si scroll */
+    }
+    .modal-input {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        border: 2px solid #f1f5f9;
+        border-radius: 1rem;
+        background: #f8fafc;
+        font-size: 0.9rem;
+        font-family: 'Outfit', sans-serif;
+        transition: all 0.2s;
+        outline: none;
+        color: #1e293b;
+    }
+    .modal-input:focus {
+        border-color: #6366f1;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(99,102,241,0.08);
+    }
+</style>
+
+<!-- Tabs Navigation -->
+<div class="max-w-7xl mx-auto px-4 mb-10 overflow-x-auto">
+    <div class="flex gap-4 justify-center md:justify-start border-b border-gray-100">
+        <button class="tab-btn active" onclick="showTab('photos', this)">Photos</button>
+        {% if is_owner %}
+        <button class="tab-btn" onclick="showTab('albums', this)">Albums</button>
+        <button class="tab-btn" onclick="showTab('enregistres', this)">Enregistrements</button>
+        {% endif %}
+    </div>
+</div>
+
+{% if is_owner %}
+<!-- Tab: Albums -->
+<div id="tab-albums" class="hidden">
+    {% if albums %}
+    <div class="masonry-container">
+        <div class="masonry">
+            {% for album in albums %}
+            <div class="pin-card group relative overflow-hidden">
+
+                <!-- BOTTOM DOCK (DELETED) -->
+
+                <a href="{% url 'album_detail' album.pk %}" class="block">
+                    <div class="aspect-square bg-gray-100 relative overflow-hidden">
+                        {% if album.image_couverture %}
+                            <img src="{{ album.image_couverture }}" alt="{{ album.nom }}"
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-gray-200">
+                                <i class="fa-solid fa-images text-4xl"></i>
+                            </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors"></div>
+                        <div class="absolute bottom-6 left-6 right-6">
+                            <h3 class="text-white font-black text-xl drop-shadow-lg truncate">{{ album.nom }}</h3>
+                            <p class="text-white/80 text-xs font-bold uppercase tracking-widest">{{ album.nombre_publications }} Photo{% if album.nombre_publications > 1 %}s{% endif %}</p>
+                        </div>
+                    </div>
+                </a>
+                {% if is_owner %}
+                <div class="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
+                    <a href="{% url 'modifier_album' album.pk %}" class="w-10 h-10 bg-white/90 backdrop-blur-sm rounded-xl flex items-center justify-center text-indigo-600 hover:bg-white transition-colors shadow-lg">
+                        <i class="fa-solid fa-pen text-sm"></i>
+                    </a>
                 </div>
                 {% endif %}
             </div>
-        </a>
-        {% endfor %}
+            {% endfor %}
+        </div>
     </div>
     {% else %}
-    <div class="text-center py-20 bg-white rounded-3xl shadow-sm">
-        <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
-            <i class="fa-solid fa-camera text-indigo-400 text-3xl"></i>
+    <p class="text-center text-gray-400 py-20 text-lg">Aucun album pour le moment.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Tab: Photos -->
+<div id="tab-photos" class="">
+    {% if publications %}
+    <div class="masonry-container">
+        <div class="masonry">
+            {% for post in publications %}
+            <div class="pin-card group relative" style="--card-color: {{ post.css_color }};">
+                <a href="{% url 'publication_detail' post.pk %}" class="block">
+                    <img src="{{ post.image.url }}" alt="{{ post.titre }}" class="w-full h-auto object-cover">
+                    <div class="p-5">
+                        <h4 class="card-title font-bold text-gray-900 truncate mb-3">{{ post.titre }}</h4>
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full overflow-hidden bg-indigo-100 flex-shrink-0 border-2 border-white shadow-sm aspect-square">
+                                {% if post.utilisateur.profil.avatar %}
+                                    <img src="{{ post.utilisateur.profil.avatar.url }}" class="w-full h-full rounded-full object-cover object-center aspect-square">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-indigo-500 text-[10px] font-black bg-indigo-50">
+                                        {{ post.utilisateur.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'profil' post.utilisateur.username %}" class="text-xs font-bold text-gray-500 hover:text-indigo-600 transition-colors truncate" onclick="event.stopPropagation()">
+                                {{ post.utilisateur.username }}
+                            </a>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
         </div>
-        <h3 class="text-xl font-bold text-gray-800 mb-2">Aucune photo encore</h3>
+    </div>
+    {% else %}
+    <div class="text-center py-24 bg-white rounded-[2.5rem] border-2 border-dashed border-gray-100 shadow-sm">
+        <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
+            <i class="fa-solid fa-camera-retro text-4xl"></i>
+        </div>
+        <h3 class="text-2xl font-black text-gray-900 mb-2">Aucune publication</h3>
+        <p class="text-gray-400 max-w-xs mx-auto mb-8">Commencez à partager vos photos.</p>
         {% if is_owner %}
-        <a href="{% url 'ajouter_publication' %}"
-            class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition-colors shadow-md mt-4">
-            <i class="fa-solid fa-plus"></i> Ajouter une photo
+        <a href="{% url 'ajouter_publication' %}" class="btn-premium">
+            <i class="fa-solid fa-plus mr-2"></i> Ajouter une photo
         </a>
         {% endif %}
     </div>
     {% endif %}
 </div>
 
-<!-- Modal Modifier Profil -->
+{% if is_owner %}
+<!-- Tab: Enregistrements -->
+<div id="tab-enregistres" class="hidden">
+    {% if enregistrements %}
+    <div class="masonry-container">
+        <div class="masonry">
+            {% for post in enregistrements %}
+            <div class="pin-card group relative" style="--card-color: {{ post.css_color }};">
+
+                <!-- Bouton retirer -->
+                {% if is_owner %}
+                <form method="POST" action="{% url 'retirer_enregistrement' post.pk %}"
+                      class="absolute top-4 right-4 z-30 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                    {% csrf_token %}
+                    <button type="submit"
+                        class="w-10 h-10 bg-white/90 backdrop-blur-sm text-red-500 rounded-xl flex items-center justify-center shadow-lg hover:bg-red-500 hover:text-white transition-all transform hover:scale-110 active:scale-95"
+                        title="Retirer des enregistrements">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </form>
+                {% endif %}
+
+                <a href="{% url 'publication_detail' post.pk %}" class="block">
+                    <img src="{{ post.image.url }}" alt="{{ post.titre }}" class="w-full h-auto object-cover">
+                    <div class="p-5">
+                        <h4 class="card-title font-bold text-gray-900 truncate mb-3">{{ post.titre }}</h4>
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full overflow-hidden bg-indigo-100 flex-shrink-0 border-2 border-white shadow-sm aspect-square">
+                                {% if post.utilisateur.profil.avatar %}
+                                    <img src="{{ post.utilisateur.profil.avatar.url }}" class="w-full h-full rounded-full object-cover object-center aspect-square">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-indigo-500 text-[10px] font-black bg-indigo-50">
+                                        {{ post.utilisateur.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'profil' post.utilisateur.username %}" class="text-xs font-bold text-gray-500 hover:text-indigo-600 transition-colors truncate" onclick="event.stopPropagation()">
+                                {{ post.utilisateur.username }}
+                            </a>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-24 bg-white rounded-[2.5rem] border-2 border-dashed border-gray-100 shadow-sm">
+        <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
+            <i class="fa-solid fa-bookmark text-4xl"></i>
+        </div>
+        <h3 class="text-2xl font-black text-gray-900 mb-2">Aucun enregistrement</h3>
+        <p class="text-gray-400 max-w-xs mx-auto">Enregistrez des photos pour les retrouver ici.</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Modal Édition Profil -->
 {% if is_owner %}
 <div id="editModal" class="edit-modal" onclick="closeModal(event)">
     <div class="modal-card" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-bold text-gray-900">Modifier le profil</h2>
+
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-black text-gray-900">Modifier le profil</h2>
             <button onclick="document.getElementById('editModal').classList.remove('open')"
-                class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
-                <i class="fa-solid fa-xmark text-gray-600"></i>
+                class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-all">
+                <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
-        <form method="POST" enctype="multipart/form-data">
+
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
             {% csrf_token %}
-            <div class="mb-4">
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Photo de profil</label>
-                {% if profil.avatar %}
-                <div class="mb-3 flex items-center gap-3">
-                    <img src="{{ profil.avatar.url }}" alt="Avatar actuel"
-                         class="w-16 h-16 rounded-full object-cover border-2 border-indigo-200">
-                    <span class="text-xs text-gray-400">Photo actuelle</span>
+
+            <!-- Couverture -->
+            <div>
+                <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Photo de couverture</label>
+                <label for="id_couverture" class="block cursor-pointer group/cov">
+                    <div class="h-36 w-full bg-gray-50 rounded-2xl overflow-hidden relative border-2 border-dashed border-gray-200 group-hover/cov:border-indigo-400 transition-all">
+                        {% if profil.couverture %}
+                            <img id="modal-couverture-preview" src="{{ profil.couverture.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <div id="modal-couverture-placeholder" class="w-full h-full flex flex-col items-center justify-center text-gray-300 gap-2">
+                                <i class="fa-solid fa-image text-3xl"></i>
+                                <span class="text-xs font-bold">Cliquer pour ajouter</span>
+                            </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/cov:opacity-100 transition-opacity flex items-center justify-center">
+                            <span class="text-white text-xs font-black bg-black/40 px-3 py-1.5 rounded-full">
+                                <i class="fa-solid fa-camera mr-1"></i> Changer
+                            </span>
+                        </div>
+                    </div>
+                    <input type="file" name="couverture" id="id_couverture" accept="image/*" class="hidden"
+                           onchange="previewImage(this, 'modal-couverture-preview', 'modal-couverture-placeholder')">
+                </label>
+            </div>
+
+            <!-- Avatar + Bio côte à côte -->
+            <div class="flex gap-5 items-start">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Avatar</label>
+                    <label for="id_avatar_modal" class="cursor-pointer group/av block">
+                        <div class="w-20 h-20 rounded-2xl overflow-hidden bg-gray-100 relative border-2 border-gray-200 group-hover/av:border-indigo-400 transition-all">
+                            {% if profil.avatar %}
+                                <img id="modal-avatar-preview" src="{{ profil.avatar.url }}" class="w-full h-full object-cover object-center">
+                            {% else %}
+                                <div id="modal-avatar-placeholder" class="w-full h-full flex items-center justify-center text-gray-300">
+                                    <i class="fa-solid fa-user text-2xl"></i>
+                                </div>
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover/av:opacity-100 transition-opacity flex items-center justify-center">
+                                <i class="fa-solid fa-camera text-white text-sm"></i>
+                            </div>
+                        </div>
+                        <input type="file" name="avatar" id="id_avatar_modal" accept="image/*" class="hidden"
+                               onchange="previewImage(this, 'modal-avatar-preview', 'modal-avatar-placeholder')">
+                    </label>
                 </div>
-                {% endif %}
-                <input type="file" name="avatar" accept="image/*"
-                    class="w-full border-2 border-dashed border-gray-300 rounded-xl px-4 py-3 text-sm cursor-pointer hover:border-indigo-400 transition-colors">
+
+                <!-- Bio -->
+                <div class="flex-1">
+                    <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Biographie</label>
+                    <textarea name="bio" rows="4" class="modal-input resize-none w-full">{{ profil.bio }}</textarea>
+                </div>
             </div>
-            <div class="mb-6">
-                <label class="block text-sm font-semibold text-gray-700 mb-2">Bio</label>
-                <textarea name="bio" rows="4"
-                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition-all"
-                    placeholder="Parlez-nous de vous...">{{ profil.bio }}</textarea>
+
+            <!-- Username -->
+            <div>
+                <label class="text-xs font-black text-gray-400 uppercase tracking-widest block mb-3">Nom d'utilisateur</label>
+                <input type="text" name="username" value="{{ profil_user.username }}" class="modal-input" required>
             </div>
-            <div class="flex gap-3">
+
+            <!-- Actions -->
+            <div class="flex gap-3 pt-2">
                 <button type="button" onclick="document.getElementById('editModal').classList.remove('open')"
-                    class="flex-1 py-3 border-2 border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
+                    class="flex-1 py-3.5 bg-gray-100 text-gray-600 font-bold rounded-2xl hover:bg-gray-200 transition-all text-sm">
                     Annuler
                 </button>
                 <button type="submit"
-                    class="flex-1 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-md">
-                    Sauvegarder
+                    class="flex-1 py-3.5 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 text-sm">
+                    <i class="fa-solid fa-check mr-1"></i> Sauvegarder
                 </button>
             </div>
         </form>
     </div>
 </div>
 {% endif %}
-
 <script>
 function showTab(tab, btn) {
     document.getElementById('tab-albums').classList.add('hidden');
     document.getElementById('tab-photos').classList.add('hidden');
+    document.getElementById('tab-enregistres').classList.add('hidden');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('tab-' + tab).classList.remove('hidden');
     btn.classList.add('active');
@@ -377,6 +531,41 @@ function toggleFollowProfil(btn) {
             btn.className = 'inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 shadow-sm bg-indigo-600 text-white hover:bg-indigo-700';
         }
     });
+}
+
+function previewImage(input, previewId, placeholderId) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            let img = document.getElementById(previewId);
+            const placeholder = document.getElementById(placeholderId);
+
+            if (!img) {
+                img = document.createElement('img');
+                img.id = previewId;
+                img.className = "w-full h-full object-cover";
+                placeholder.parentElement.appendChild(img);
+            }
+
+            img.src = e.target.result;
+            if (placeholder) placeholder.classList.add('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function openPhoto(url) {
+    const modal = document.getElementById('photoModal');
+    const img = document.getElementById('fullPhoto');
+    img.src = url;
+    modal.classList.remove('hidden');
+}
+
+function showEliteInfo() {
+    showToast("Statut Certifié : Ce créateur fait partie de l'élite pour la qualité exceptionnelle de son contenu.", "fa-crown");
+    if (typeof fireConfetti === 'function') {
+        fireConfetti();
+    }
 }
 </script>
 {% endblock %}

@@ -1,5 +1,15 @@
 from django.contrib import admin
-from .models import Tag, Publication, Commentaire
+from .models import Tag, Publication, Commentaire, Album
+
+@admin.register(Album)
+class AlbumAdmin(admin.ModelAdmin):
+    list_display = ('nom', 'utilisateur', 'date_creation')
+    list_filter = ('date_creation', 'utilisateur')
+    search_fields = ('nom', 'utilisateur__username')
+
+    def nombre_publications(self, obj):
+        return obj.publications.count()
+    nombre_publications.short_description = 'Nombre de photos'
 
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):

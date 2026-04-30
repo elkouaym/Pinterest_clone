@@ -3,33 +3,34 @@
 {% block title %}Connexion — PinGallery{% endblock %}
 
 {% block auth_content %}
-<div class="text-center mb-8">
-    <h1 class="text-2xl font-bold text-gray-900 mb-1">Bon retour ! 👋</h1>
-    <p class="text-gray-500 text-sm">Connectez-vous pour continuer à explorer</p>
+<div class="text-center mb-10">
+    <h1 class="text-3xl font-black text-gray-900 mb-2 mt-4">Ravi de vous revoir ! ✨</h1>
+    <p class="text-gray-500 font-medium tracking-tight">Connectez-vous pour accéder à votre univers créatif</p>
 </div>
 
 <form method="POST" novalidate>
     {% csrf_token %}
 
     <!-- Username -->
-    <div class="form-group">
-        {% if username_ok == True %}
-            <i class="fa-solid fa-circle-check form-icon text-green-500"></i>
-        {% elif username_ok == False %}
-            <i class="fa-solid fa-user form-icon text-red-500"></i>
-        {% else %}
-            <i class="fa-solid fa-user form-icon"></i>
-        {% endif %}
+    <div class="mb-5">
+        <div class="relative">
+            {% if username_ok == True %}
+                <i class="fa-solid fa-circle-check form-icon text-green-500"></i>
+            {% elif username_ok == False %}
+                <i class="fa-solid fa-user form-icon text-red-500"></i>
+            {% else %}
+                <i class="fa-solid fa-user form-icon"></i>
+            {% endif %}
 
-        <input
-            type="text"
-            name="username"
-            id="id_username"
-            class="input-field {% if username_ok == True %}border-green-300 bg-green-50 focus:border-green-400{% elif username_ok == False %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
-            placeholder="Nom d'utilisateur"
-            value="{{ username_saisi }}"
-            autocomplete="username"
-        >
+            <input
+                type="text"
+                name="username"
+                id="id_username"
+                class="input-field {% if username_ok == True %}border-green-300 bg-green-50 focus:border-green-400{% elif username_ok == False %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
+                value="{{ username_saisi }}"
+                autocomplete="username"
+            >
+        </div>
 
         {% if login_error == 'username_empty' %}
         <p class="text-red-500 text-xs mt-1.5 flex items-center gap-1">
@@ -47,25 +48,26 @@
     </div>
 
     <!-- Password -->
-    <div class="form-group">
-        {% if login_error == 'wrong_password' %}
-            <i class="fa-solid fa-lock form-icon text-red-500"></i>
-        {% else %}
-            <i class="fa-solid fa-lock form-icon"></i>
-        {% endif %}
+    <div class="mb-5">
+        <div class="relative">
+            {% if login_error == 'wrong_password' %}
+                <i class="fa-solid fa-lock form-icon text-red-500"></i>
+            {% else %}
+                <i class="fa-solid fa-lock form-icon"></i>
+            {% endif %}
 
-        <input
-            type="password"
-            name="password"
-            id="id_password"
-            class="input-field {% if login_error == 'wrong_password' %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
-            placeholder="Mot de passe"
-            autocomplete="current-password"
-        >
-        <button type="button" onclick="togglePwd('id_password', this)"
-            style="position:absolute; right:0.875rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#9ca3af;">
-            <i class="fa-solid fa-eye"></i>
-        </button>
+            <input
+                type="password"
+                name="password"
+                id="id_password"
+                class="input-field {% if login_error == 'wrong_password' %}border-red-300 bg-red-50 focus:border-red-400{% endif %}"
+                autocomplete="current-password"
+            >
+            <button type="button" onclick="togglePwd('id_password', this)"
+                style="position:absolute; right:0.875rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#9ca3af;" class="focus:outline-none">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+        </div>
 
         {% if login_error == 'wrong_password' %}
         <p style="color:#ef4444; font-size:0.8rem; margin-top:0.3rem; display:flex; align-items:center; gap:4px;">
