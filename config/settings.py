@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'accounts',
     'gallery',
     'interactions',
+    'dashboard',
 ]
 
 MIDDLEWARE = [

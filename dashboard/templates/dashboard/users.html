@@ -1,0 +1,104 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Users — Admin{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Header bar -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <p class="text-sm text-gray-400">
+            <span class="font-semibold text-gray-700">{{ total_users }}</span> registered users
+        </p>
+    </div>
+    <form method="GET" class="flex gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-72">
+            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
+            </div>
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search users..."
+                class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 transition-all outline-none">
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg"
+            style="background: linear-gradient(135deg, #818cf8, #6366f1);">
+            <i class="fa-solid fa-search mr-1"></i> Search
+        </button>
+    </form>
+</div>
+
+<!-- Users table -->
+<div class="chart-card overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Publications</th>
+                    <th>Joined</th>
+                    <th>Status</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                                 style="background: linear-gradient(135deg, #818cf8, #6366f1);">
+                                {{ u.username|make_list|first|upper }}
+                            </div>
+                            <div>
+                                <a href="{% url 'profil' u.username %}" class="font-semibold text-gray-800 hover:text-indigo-600 transition-colors">
+                                    {{ u.username }}
+                                </a>
+                                {% if u.first_name or u.last_name %}
+                                <div class="text-[11px] text-gray-400">{{ u.get_full_name }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="text-gray-500">{{ u.email|default:"—" }}</span>
+                    </td>
+                    <td>
+                        <span class="font-semibold text-gray-700">{{ u.pub_count }}</span>
+                    </td>
+                    <td>
+                        <span class="text-xs text-gray-400 whitespace-nowrap">{{ u.date_joined|date:"d M Y" }}</span>
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                            <span class="badge badge-success"><i class="fa-solid fa-circle text-[6px]"></i> Active</span>
+                        {% else %}
+                            <span class="badge badge-danger"><i class="fa-solid fa-circle text-[6px]"></i> Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_superuser %}
+                            <span class="badge badge-warning"><i class="fa-solid fa-crown text-[8px]"></i> Super</span>
+                        {% elif u.is_staff %}
+                            <span class="badge badge-info"><i class="fa-solid fa-shield text-[8px]"></i> Staff</span>
+                        {% else %}
+                            <span class="badge" style="background:#f3f4f6;color:#6b7280;">
+                                <i class="fa-solid fa-user text-[8px]"></i> User
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-gray-400 py-8">
+                        <i class="fa-solid fa-users-slash text-2xl mb-2 block"></i>
+                        No users found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

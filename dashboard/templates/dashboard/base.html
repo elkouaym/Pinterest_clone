@@ -1,0 +1,435 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard{% endblock %}</title>
+    <meta name="description" content="Antigravity Admin Dashboard — Space-themed digital real estate management">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+
+        /* ── Sidebar ────────────────────────────── */
+        .sidebar {
+            background: linear-gradient(180deg, #0f0a2a 0%, #1a1145 50%, #0d0b2e 100%);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 280px;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed .nav-label,
+        .sidebar.collapsed .sidebar-logo-text,
+        .sidebar.collapsed .sidebar-subtitle { display: none; }
+        .sidebar.collapsed .nav-link { justify-content: center; padding: 0.75rem; }
+        .sidebar.collapsed .nav-icon { margin-right: 0; }
+        .sidebar.collapsed .sidebar-header { padding: 1.25rem 0; justify-content: center; }
+
+        .sidebar-header {
+            padding: 1.5rem 1.5rem 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.55);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 0.75rem;
+            margin: 0.2rem 0.75rem;
+            transition: all 0.2s;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-link:hover { color: white; background: rgba(255,255,255,0.08); }
+        .nav-link.active {
+            color: white;
+            background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.25));
+            box-shadow: 0 0 20px rgba(99,102,241,0.15);
+        }
+        .nav-icon { width: 20px; text-align: center; margin-right: 0.875rem; font-size: 1.05rem; flex-shrink: 0; }
+
+        /* ── Main area ──────────────────────────── */
+        .main-area {
+            margin-left: 280px;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            background: #f0f1f5;
+        }
+        .main-area.expanded { margin-left: 80px; }
+
+        /* ── Topbar ─────────────────────────────── */
+        .topbar {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        /* ── Star particles ─────────────────────── */
+        .star-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.1; transform: scale(0.8); }
+            100% { opacity: var(--max-opacity); transform: scale(1.2); }
+        }
+
+        /* ── Orbit ring in sidebar ──────────────── */
+        .orbit-ring {
+            position: absolute;
+            border: 1px solid rgba(99,102,241,0.08);
+            border-radius: 50%;
+            animation: orbit-spin 30s linear infinite;
+        }
+        @keyframes orbit-spin { 100% { transform: rotate(360deg); } }
+
+        /* ── KPI Cards ──────────────────────────── */
+        .kpi-card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0,0,0,0.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+        }
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 1.25rem 1.25rem 0 0;
+        }
+        .kpi-card.indigo::before { background: linear-gradient(90deg, #818cf8, #6366f1); }
+        .kpi-card.purple::before { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+        .kpi-card.emerald::before { background: linear-gradient(90deg, #34d399, #10b981); }
+        .kpi-card.amber::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+
+        /* ── Chart Cards ────────────────────────── */
+        .chart-card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+
+        /* ── Table ──────────────────────────────── */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .data-table thead th {
+            background: #f9fafb;
+            padding: 0.875rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .data-table thead th:first-child { border-radius: 0.75rem 0 0 0; }
+        .data-table thead th:last-child { border-radius: 0 0.75rem 0 0; }
+        .data-table tbody td {
+            padding: 0.875rem 1rem;
+            font-size: 0.875rem;
+            border-bottom: 1px solid #f3f4f6;
+            color: #374151;
+        }
+        .data-table tbody tr { transition: background 0.15s; }
+        .data-table tbody tr:hover { background: #f9fafb; }
+
+        /* ── Badges ─────────────────────────────── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-radius: 100px;
+        }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info    { background: #e0e7ff; color: #3730a3; }
+        .badge-danger  { background: #fce7f3; color: #9d174d; }
+
+        /* ── Growth indicators ──────────────────── */
+        .growth-up { color: #10b981; }
+        .growth-down { color: #ef4444; }
+        .growth-neutral { color: #6b7280; }
+
+        /* ── Profile dropdown ───────────────────── */
+        .profile-dropdown { display: none; }
+        .profile-dropdown.open { display: block; }
+
+        /* ── Scrollbar ──────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+        /* ── Responsive ─────────────────────────── */
+        @media (max-width: 1024px) {
+            .sidebar { width: 80px; }
+            .sidebar .nav-label,
+            .sidebar .sidebar-logo-text,
+            .sidebar .sidebar-subtitle { display: none; }
+            .sidebar .nav-link { justify-content: center; padding: 0.75rem; }
+            .sidebar .nav-icon { margin-right: 0; }
+            .sidebar .sidebar-header { justify-content: center; }
+            .main-area { margin-left: 80px; }
+        }
+        @media (max-width: 640px) {
+            .sidebar { width: 0; }
+            .main-area { margin-left: 0; }
+            .sidebar.mobile-open { width: 280px; }
+        }
+
+        /* ── Subtle pulse for live dot ──────────── */
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+        .live-dot {
+            width: 8px; height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-900">
+
+    <!-- ═══════════════ SIDEBAR ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Star particles -->
+        <div class="star-field" id="star-field"></div>
+
+        <!-- Orbit decorations -->
+        <div class="orbit-ring" style="width:300px;height:300px;top:-80px;right:-120px;"></div>
+        <div class="orbit-ring" style="width:200px;height:200px;bottom:-60px;left:-80px;animation-duration:20s;animation-direction:reverse;"></div>
+
+        <!-- Logo -->
+        <div class="sidebar-header relative z-10">
+            <div style="width:38px;height:38px;background:linear-gradient(135deg,#818cf8,#6366f1);border-radius:0.75rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(99,102,241,0.4);flex-shrink:0;">
+                <i class="fa-solid fa-rocket text-white text-sm" style="transform:rotate(-45deg);"></i>
+            </div>
+            <div>
+                <div class="sidebar-logo-text" style="color:white;font-weight:800;font-size:1.15rem;line-height:1.2;letter-spacing:-0.02em;">Admin</div>
+                <div class="sidebar-subtitle" style="color:rgba(255,255,255,0.35);font-size:0.65rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;">Dashboard</div>
+            </div>
+        </div>
+
+        <!-- Nav Sections -->
+        <nav class="mt-6 relative z-10">
+            <div style="padding:0 1.5rem;margin-bottom:0.5rem;">
+                <span class="nav-label" style="font-size:0.65rem;font-weight:600;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;">Main</span>
+            </div>
+            <a href="{% url 'dashboard:home' %}" class="nav-link {% if active_page == 'home' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie nav-icon"></i>
+                <span class="nav-label">Overview</span>
+            </a>
+            <a href="{% url 'dashboard:properties' %}" class="nav-link {% if active_page == 'properties' %}active{% endif %}">
+                <i class="fa-solid fa-images nav-icon"></i>
+                <span class="nav-label">Properties</span>
+            </a>
+            <a href="{% url 'dashboard:users' %}" class="nav-link {% if active_page == 'users' %}active{% endif %}">
+                <i class="fa-solid fa-users nav-icon"></i>
+                <span class="nav-label">Users</span>
+            </a>
+
+            <div style="padding:0 1.5rem;margin:1.25rem 0 0.5rem;">
+                <span class="nav-label" style="font-size:0.65rem;font-weight:600;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;">System</span>
+            </div>
+            <a href="/django-admin/" class="nav-link">
+                <i class="fa-solid fa-gear nav-icon"></i>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+
+        <!-- Sidebar bottom: collapse toggle -->
+        <div style="position:absolute;bottom:1.5rem;left:0;right:0;padding:0 0.75rem;" class="relative z-10">
+            <button onclick="toggleSidebar()" class="nav-link w-full" style="margin:0;">
+                <i class="fa-solid fa-angles-left nav-icon" id="collapse-icon"></i>
+                <span class="nav-label">Collapse</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ═══════════════ MAIN AREA ═══════════════ -->
+    <div class="main-area" id="main-area">
+
+        <!-- ── TOPBAR ──────────────────────────── -->
+        <header class="topbar px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Mobile menu -->
+                <button onclick="toggleMobileSidebar()" class="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-100 transition text-gray-600">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+
+                <!-- Breadcrumb + Title -->
+                <div class="hidden sm:flex items-center gap-3">
+                    <h1 class="text-lg font-bold text-gray-900">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <div class="live-dot"></div>
+                    <span class="text-xs text-gray-400 font-medium">Live</span>
+                </div>
+
+                <!-- Search -->
+                <div class="flex-1 max-w-md mx-6">
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-indigo-500 transition-colors text-sm"></i>
+                        </div>
+                        <input type="text" placeholder="Search anything..."
+                            class="w-full pl-10 pr-4 py-2.5 bg-gray-100/80 border-transparent rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 transition-all outline-none border">
+                    </div>
+                </div>
+
+                <!-- Right actions -->
+                <div class="flex items-center gap-1.5">
+
+                    <!-- Notifications bell -->
+                    <button class="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-100 transition text-gray-500 hover:text-indigo-600 relative">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+
+                    <!-- Separator -->
+                    <div class="w-px h-8 bg-gray-200 mx-2 hidden sm:block"></div>
+
+                    <!-- Profile dropdown -->
+                    <div class="relative" id="profile-container">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-100 transition">
+                            <div class="w-8 h-8 rounded-lg overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                                {{ request.user.username|make_list|first|upper }}
+                            </div>
+                            <div class="hidden sm:block text-left">
+                                <div class="text-sm font-semibold text-gray-800 leading-tight">{{ request.user.username }}</div>
+                                <div class="text-[10px] text-gray-400 leading-tight">Administrator</div>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-gray-400 text-[10px] hidden sm:block"></i>
+                        </button>
+
+                        <div id="profile-dropdown" class="profile-dropdown absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                            <div class="px-4 py-3 border-b border-gray-100">
+                                <p class="text-sm font-bold text-gray-800">{{ request.user.username }}</p>
+                                <p class="text-xs text-gray-400">{{ request.user.email|default:"admin@antigravity.io" }}</p>
+                            </div>
+                            <div class="py-1">
+                                <a href="{% url 'profil' request.user.username %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                                    <i class="fa-solid fa-user text-gray-400 w-4 text-center"></i> My Profile
+                                </a>
+                                <a href="{% url 'accueil' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                                    <i class="fa-solid fa-globe text-gray-400 w-4 text-center"></i> View Site
+                                </a>
+                                <a href="/django-admin/" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                                    <i class="fa-solid fa-gear text-gray-400 w-4 text-center"></i> Django Admin
+                                </a>
+                            </div>
+                            <div class="border-t border-gray-100 py-1">
+                                <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                                    <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </header>
+
+        <!-- ── PAGE CONTENT ────────────────────── -->
+        <main class="px-6 lg:px-8 py-6">
+            {% block dashboard_content %}
+            {% endblock %}
+        </main>
+
+    </div>
+
+    <!-- ═══════════════ SCRIPTS ═══════════════ -->
+    <script>
+        // ── Stars ──────────────────────────────
+        (function generateStars() {
+            const field = document.getElementById('star-field');
+            if (!field) return;
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+                star.style.setProperty('--max-opacity', (Math.random() * 0.5 + 0.3).toString());
+                star.style.animationDelay = Math.random() * 5 + 's';
+                field.appendChild(star);
+            }
+        })();
+
+        // ── Sidebar ────────────────────────────
+        function toggleSidebar() {
+            const sb = document.getElementById('sidebar');
+            const main = document.getElementById('main-area');
+            const icon = document.getElementById('collapse-icon');
+            sb.classList.toggle('collapsed');
+            main.classList.toggle('expanded');
+            if (sb.classList.contains('collapsed')) {
+                icon.className = 'fa-solid fa-angles-right nav-icon';
+            } else {
+                icon.className = 'fa-solid fa-angles-left nav-icon';
+            }
+        }
+        function toggleMobileSidebar() {
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+        }
+
+        // ── Profile Dropdown ───────────────────
+        function toggleProfileDropdown() {
+            document.getElementById('profile-dropdown').classList.toggle('open');
+        }
+        document.addEventListener('click', function(e) {
+            const c = document.getElementById('profile-container');
+            if (c && !c.contains(e.target)) {
+                document.getElementById('profile-dropdown').classList.remove('open');
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

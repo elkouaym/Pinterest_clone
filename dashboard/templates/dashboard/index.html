@@ -1,0 +1,391 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Overview — Admin{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- ═══════════════ KPI CARDS ═══════════════ -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-8">
+
+    <!-- KPI 1: Total Properties -->
+    <div class="kpi-card indigo">
+        <div class="flex items-start justify-between mb-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);">
+                <i class="fa-solid fa-images text-indigo-600"></i>
+            </div>
+            <div class="flex items-center gap-1 text-xs font-bold {% if pubs_growth >= 0 %}growth-up{% else %}growth-down{% endif %}">
+                <i class="fa-solid {% if pubs_growth >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} text-[10px]"></i>
+                {{ pubs_growth }}%
+            </div>
+        </div>
+        <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ total_publications }}</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Total Properties</div>
+        <div class="text-[11px] text-gray-500 mt-2">
+            <span class="font-semibold {% if pubs_growth >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">+{{ new_pubs_week }}</span> this week
+        </div>
+    </div>
+
+    <!-- KPI 2: Active Users -->
+    <div class="kpi-card purple">
+        <div class="flex items-start justify-between mb-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);">
+                <i class="fa-solid fa-users text-purple-600"></i>
+            </div>
+            <div class="flex items-center gap-1 text-xs font-bold {% if users_growth >= 0 %}growth-up{% else %}growth-down{% endif %}">
+                <i class="fa-solid {% if users_growth >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} text-[10px]"></i>
+                {{ users_growth }}%
+            </div>
+        </div>
+        <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ total_users }}</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Active Users</div>
+        <div class="text-[11px] text-gray-500 mt-2">
+            <span class="font-semibold {% if users_growth >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">+{{ new_users_week }}</span> this week
+        </div>
+    </div>
+
+    <!-- KPI 3: Engagement -->
+    <div class="kpi-card emerald">
+        <div class="flex items-start justify-between mb-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);">
+                <i class="fa-solid fa-heart text-emerald-600"></i>
+            </div>
+            <div class="flex items-center gap-1 text-xs font-bold {% if eng_growth >= 0 %}growth-up{% else %}growth-down{% endif %}">
+                <i class="fa-solid {% if eng_growth >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} text-[10px]"></i>
+                {{ eng_growth }}%
+            </div>
+        </div>
+        <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ total_engagement }}</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Total Engagement</div>
+        <div class="text-[11px] text-gray-500 mt-2">
+            <i class="fa-solid fa-heart text-red-400 text-[10px]"></i> {{ total_likes }} likes
+            <span class="mx-1">·</span>
+            <i class="fa-regular fa-comment text-indigo-400 text-[10px]"></i> {{ total_comments }} comments
+        </div>
+    </div>
+
+    <!-- KPI 4: Conversion Rate -->
+    <div class="kpi-card amber">
+        <div class="flex items-start justify-between mb-3">
+            <div class="w-11 h-11 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#fef3c7,#fde68a);">
+                <i class="fa-solid fa-chart-line text-amber-600"></i>
+            </div>
+            <div class="flex items-center gap-1 text-xs font-bold {% if conv_growth >= 0 %}growth-up{% else %}growth-down{% endif %}">
+                <i class="fa-solid {% if conv_growth >= 0 %}fa-arrow-up{% else %}fa-arrow-down{% endif %} text-[10px]"></i>
+                {{ conv_growth }}%
+            </div>
+        </div>
+        <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ conversion }}%</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Conversion Rate</div>
+        <div class="text-[11px] text-gray-500 mt-2">
+            <span class="font-semibold text-amber-600">{{ total_follows }}</span> total follows
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════ CHARTS ROW ═══════════════ -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
+
+    <!-- Activity Chart (spans 2 cols) -->
+    <div class="chart-card lg:col-span-2">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h2 class="text-base font-bold text-gray-900">Activity Overview</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Publications over the last 7 days</p>
+            </div>
+            <div class="flex gap-1.5">
+                <button class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-600">7D</button>
+                <button class="px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-400 hover:bg-gray-100 transition">30D</button>
+            </div>
+        </div>
+        <div class="relative w-full" style="height:260px;">
+            <canvas id="activityChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Doughnut Chart -->
+    <div class="chart-card">
+        <div class="mb-5">
+            <h2 class="text-base font-bold text-gray-900">Tag Distribution</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Top categories by usage</p>
+        </div>
+        <div class="relative w-full flex items-center justify-center" style="height:260px;">
+            <canvas id="tagChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- ═══════════════ BOTTOM ROW ═══════════════ -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+    <!-- Recent Activity Table (spans 2 cols) -->
+    <div class="chart-card lg:col-span-2">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h2 class="text-base font-bold text-gray-900">Recent Activity</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Latest platform interactions</p>
+            </div>
+            <a href="{% url 'dashboard:home' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+                View All <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for notif in recent_notifs %}
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                                     style="background: linear-gradient(135deg, #818cf8, #6366f1);">
+                                    {% if notif.expediteur %}{{ notif.expediteur.username|make_list|first|upper }}{% else %}?{% endif %}
+                                </div>
+                                <span class="font-semibold text-gray-800">
+                                    {% if notif.expediteur %}{{ notif.expediteur.username }}{% else %}System{% endif %}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="max-w-xs truncate text-gray-600">{{ notif.message }}</div>
+                        </td>
+                        <td>
+                            {% if notif.type == 'like' %}
+                                <span class="badge badge-danger"><i class="fa-solid fa-heart text-[8px]"></i> Like</span>
+                            {% elif notif.type == 'comment' %}
+                                <span class="badge badge-info"><i class="fa-solid fa-comment text-[8px]"></i> Comment</span>
+                            {% elif notif.type == 'follow' %}
+                                <span class="badge badge-success"><i class="fa-solid fa-user-plus text-[8px]"></i> Follow</span>
+                            {% else %}
+                                <span class="badge badge-warning"><i class="fa-solid fa-bell text-[8px]"></i> Notification</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-xs text-gray-400 whitespace-nowrap">{{ notif.date_creation|date:"d M Y, H:i" }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-gray-400 py-8">
+                            <i class="fa-solid fa-inbox text-2xl mb-2 block"></i>
+                            No activity yet
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right: Leaderboards -->
+    <div class="space-y-5">
+
+        <!-- Top Users -->
+        <div class="chart-card">
+            <h3 class="text-sm font-bold text-gray-900 mb-4">
+                <i class="fa-solid fa-trophy text-amber-400 mr-2"></i>Top Contributors
+            </h3>
+            <div class="space-y-3">
+                {% for u in top_users %}
+                <div class="flex items-center gap-3">
+                    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0"
+                         style="background: linear-gradient(135deg, {% cycle '#818cf8' '#a78bfa' '#f472b6' '#34d399' '#fbbf24' %}, {% cycle '#6366f1' '#7c3aed' '#ec4899' '#10b981' '#f59e0b' %});">
+                        {{ u.username|make_list|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-gray-800 truncate">{{ u.username }}</div>
+                    </div>
+                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-lg">{{ u.pub_count }}</span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-gray-400 text-center py-4">No data yet</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Most Liked -->
+        <div class="chart-card">
+            <h3 class="text-sm font-bold text-gray-900 mb-4">
+                <i class="fa-solid fa-fire text-red-400 mr-2"></i>Most Liked
+            </h3>
+            <div class="space-y-3">
+                {% for pub in most_liked %}
+                <div class="flex items-center gap-3">
+                    {% if pub.image %}
+                    <div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                        <img src="{{ pub.image.url }}" alt="" class="w-full h-full object-cover">
+                    </div>
+                    {% endif %}
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-gray-800 truncate">{{ pub.titre }}</div>
+                        <div class="text-[11px] text-gray-400">by {{ pub.utilisateur.username }}</div>
+                    </div>
+                    <span class="flex items-center gap-1 text-xs font-bold text-red-400">
+                        <i class="fa-solid fa-heart text-[10px]"></i> {{ pub.like_count }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-xs text-gray-400 text-center py-4">No data yet</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="chart-card" style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur">
+                    <i class="fa-solid fa-rocket text-white text-lg" style="transform:rotate(-45deg);"></i>
+                </div>
+                <div>
+                    <h3 class="text-sm font-bold text-white">Platform Health</h3>
+                    <p class="text-[11px] text-white/60">Overall statistics</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                    <div class="text-lg font-extrabold text-white">{{ total_albums }}</div>
+                    <div class="text-[11px] text-white/60">Albums</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                    <div class="text-lg font-extrabold text-white">{{ total_follows }}</div>
+                    <div class="text-[11px] text-white/60">Follows</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                    <div class="text-lg font-extrabold text-white">{{ total_likes }}</div>
+                    <div class="text-[11px] text-white/60">Likes</div>
+                </div>
+                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                    <div class="text-lg font-extrabold text-white">{{ total_comments }}</div>
+                    <div class="text-[11px] text-white/60">Comments</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // ── Activity Area Chart ──────────────────
+    const actCtx = document.getElementById('activityChart').getContext('2d');
+    const gradient = actCtx.createLinearGradient(0, 0, 0, 260);
+    gradient.addColorStop(0, 'rgba(99,102,241,0.25)');
+    gradient.addColorStop(1, 'rgba(99,102,241,0.01)');
+
+    new Chart(actCtx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Publications',
+                data: {{ chart_data|safe }},
+                borderColor: '#6366f1',
+                backgroundColor: gradient,
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: '#6366f1',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: '#4f46e5',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1e1b4b',
+                    titleFont: { family: 'Inter', weight: '600' },
+                    bodyFont: { family: 'Inter' },
+                    padding: 12,
+                    cornerRadius: 10,
+                    displayColors: false,
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Inter', size: 11, weight: '500' }, color: '#9ca3af' },
+                    border: { display: false },
+                },
+                y: {
+                    grid: { color: '#f3f4f6', drawBorder: false },
+                    ticks: {
+                        font: { family: 'Inter', size: 11, weight: '500' }, color: '#9ca3af',
+                        stepSize: 1,
+                    },
+                    border: { display: false },
+                    beginAtZero: true,
+                    suggestedMax: 5,
+                }
+            },
+            interaction: { intersect: false, mode: 'index' },
+        }
+    });
+
+    // ── Tag Doughnut Chart ───────────────────
+    const tagCtx = document.getElementById('tagChart').getContext('2d');
+    const tagLabels = {{ tag_labels|safe }};
+    const tagData = {{ tag_data|safe }};
+
+    const doughnutColors = [
+        '#6366f1', '#a78bfa', '#f472b6', '#34d399', '#fbbf24', '#f97316'
+    ];
+
+    new Chart(tagCtx, {
+        type: 'doughnut',
+        data: {
+            labels: tagLabels.length ? tagLabels : ['No Data'],
+            datasets: [{
+                data: tagData.length ? tagData : [1],
+                backgroundColor: tagLabels.length ? doughnutColors.slice(0, tagLabels.length) : ['#e5e7eb'],
+                borderWidth: 0,
+                hoverOffset: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 16,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        font: { family: 'Inter', size: 11, weight: '500' },
+                        color: '#6b7280',
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#1e1b4b',
+                    titleFont: { family: 'Inter', weight: '600' },
+                    bodyFont: { family: 'Inter' },
+                    padding: 12,
+                    cornerRadius: 10,
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
