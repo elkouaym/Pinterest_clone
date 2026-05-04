@@ -10,12 +10,37 @@ from django.contrib.auth import get_user_model
 from .decorators import admin_required
 from gallery.models import Publication, Tag, Album, Commentaire
 from interactions.models import Like, Abonnement, Notification
+from django.shortcuts import redirect, get_object_or_404
+from django.contrib.auth.models import User
+from django.contrib import messages
 
 User = get_user_model()
 
 
 @admin_required
 def dashboard_home(request):
+    # --- LOGIQUE DU GRAPHIQUE (AJAX) ---
+    chart_days = int(request.GET.get('chart', 7)) # 7 jours par défaut, ou 30 si cliqué
+
+    # Si la requête vient du JavaScript (Fetch AJAX)
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        labels = []
+        data = []
+        today = timezone.now().date()
+
+        # On boucle sur les 'n' derniers jours pour remplir le graph
+        for i in range(chart_days - 1, -1, -1):
+            target_date = today - timedelta(days=i)
+            # On compte le nombre de publications pour ce jour précis
+            count = Publication.objects.filter(date_creation__date=target_date).count()
+
+            labels.append(target_date.strftime('%d %b')) # Ex: "15 Mai"
+            data.append(count)
+
+        # On retourne uniquement les données JSON pour le Graphique
+        return JsonResponse({'labels': labels, 'data': data})
+
+    # --- RESTE DE TA FONCTION NORMALE ---
     """Main dashboard — KPI stats, charts, recent activity."""
     now = timezone.now()
     seven_days_ago = now - timedelta(days=7)
@@ -226,3 +251,36 @@ def _calc_growth(current, previous):
     if previous == 0:
         return 100 if current > 0 else 0
     return round(((current - previous) / previous) * 100, 1)
+
+
+def promouvoir_user(request, user_id):
+    # Sécurité : vérifier que l'utilisateur actuel est bien un Superuser
+    if not request.user.is_superuser:
+        messages.error(request, "Accès refusé.")
+        return redirect('dashboard:users') # awla 'users' 3la 7sab kifach msmiha 3ndk
+
+    # Njebdou l-utilisateur mn l-Base de données w n-reddouh Admin
+    user = get_object_or_404(User, id=user_id)
+    user.is_superuser = True
+    user.is_staff = True
+    user.save()
+
+    messages.success(request, f"{user.username} est maintenant un Admin.")
+    return redirect('dashboard:users')
+
+
+def supprimer_user(request, user_id):
+    if not request.user.is_superuser:
+        messages.error(request, "Accès refusé.")
+        return redirect('dashboard:users')
+
+    user = get_object_or_404(User, id=user_id)
+
+    # Sécurité : ma-t-qderch t-msse7 rask b-l-ghalat
+    if user == request.user:
+        messages.error(request, "Vous ne pouvez pas vous supprimer vous-même.")
+    else:
+        user.delete()
+        messages.success(request, "L'utilisateur a été supprimé définitivement.")
+
+    return redirect('dashboard:users')

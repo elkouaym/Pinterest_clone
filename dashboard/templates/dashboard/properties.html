@@ -12,19 +12,6 @@
             <span class="font-semibold text-gray-700">{{ total_publications }}</span> total publications
         </p>
     </div>
-    <form method="GET" class="flex gap-2 w-full sm:w-auto">
-        <div class="relative flex-1 sm:w-72">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
-            </div>
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Search properties..."
-                class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 transition-all outline-none">
-        </div>
-        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg"
-            style="background: linear-gradient(135deg, #818cf8, #6366f1);">
-            <i class="fa-solid fa-search mr-1"></i> Search
-        </button>
-    </form>
 </div>
 
 <!-- Properties Grid -->
@@ -43,17 +30,35 @@
             </div>
             {% endif %}
 
+            
             <!-- Overlay on hover -->
             <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                 <div class="flex gap-2">
+
+                    <!-- Bouton Voir (Toujours visible) -->
                     <a href="{% url 'publication_detail' pub.pk %}"
-                       class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-lg flex items-center justify-center text-gray-800 hover:bg-white shadow-sm transition text-sm">
+                    class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-lg flex items-center justify-center text-gray-800 hover:bg-white shadow-sm transition text-sm"
+                    title="Voir la publication">
                         <i class="fa-solid fa-eye"></i>
                     </a>
+
+                    <!-- Bouton Modifier (Visible GHR ila kan l-post dyalk) -->
+                    {% if pub.utilisateur == request.user %}
                     <a href="{% url 'modifier_publication' pub.pk %}"
-                       class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-lg flex items-center justify-center text-blue-600 hover:bg-white shadow-sm transition text-sm">
+                    class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-lg flex items-center justify-center text-blue-600 hover:bg-white shadow-sm transition text-sm"
+                    title="Modifier">
                         <i class="fa-solid fa-pen"></i>
                     </a>
+                    {% endif %}
+
+                    <!-- Bouton Supprimer (Visible dima 7it nta Admin) -->
+                    <a href="{% url 'supprimer_publication' pub.pk %}"
+                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette publication ?');"
+                    class="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-lg flex items-center justify-center text-red-600 hover:bg-red-50 hover:text-red-700 shadow-sm transition text-sm"
+                    title="Supprimer">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+
                 </div>
             </div>
 
@@ -73,9 +78,13 @@
             <h3 class="font-bold text-gray-800 text-sm truncate mb-1">{{ pub.titre }}</h3>
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <div class="w-5 h-5 rounded-md flex items-center justify-center text-white text-[8px] font-bold"
-                         style="background: linear-gradient(135deg, #818cf8, #6366f1);">
-                        {{ pub.utilisateur.username|make_list|first|upper }}
+                    <div class="w-5 h-5 rounded-md overflow-hidden flex-shrink-0 flex items-center justify-center text-white text-[8px] font-bold"
+                        style="background: linear-gradient(135deg, #818cf8, #6366f1);">
+                        {% if pub.utilisateur.profil.avatar %}
+                            <img src="{{ pub.utilisateur.profil.avatar.url }}" alt="{{ pub.utilisateur.username }}" class="w-full h-full object-cover">
+                        {% else %}
+                            {{ pub.utilisateur.username|make_list|first|upper }}
+                        {% endif %}
                     </div>
                     <span class="text-xs text-gray-400">{{ pub.utilisateur.username }}</span>
                 </div>

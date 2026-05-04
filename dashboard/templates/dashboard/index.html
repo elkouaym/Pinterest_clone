@@ -20,9 +20,9 @@
             </div>
         </div>
         <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ total_publications }}</div>
-        <div class="text-xs text-gray-400 font-medium mt-1">Total Properties</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Total Publications</div>
         <div class="text-[11px] text-gray-500 mt-2">
-            <span class="font-semibold {% if pubs_growth >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">+{{ new_pubs_week }}</span> this week
+            <span class="font-semibold {% if pubs_growth >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">+{{ new_pubs_week }}</span> cette semaine
         </div>
     </div>
 
@@ -38,9 +38,9 @@
             </div>
         </div>
         <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ total_users }}</div>
-        <div class="text-xs text-gray-400 font-medium mt-1">Active Users</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Utilisateurs actifs</div>
         <div class="text-[11px] text-gray-500 mt-2">
-            <span class="font-semibold {% if users_growth >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">+{{ new_users_week }}</span> this week
+            <span class="font-semibold {% if users_growth >= 0 %}text-emerald-600{% else %}text-red-500{% endif %}">+{{ new_users_week }}</span> cette semaine
         </div>
     </div>
 
@@ -56,11 +56,11 @@
             </div>
         </div>
         <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ total_engagement }}</div>
-        <div class="text-xs text-gray-400 font-medium mt-1">Total Engagement</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Engagement total</div>
         <div class="text-[11px] text-gray-500 mt-2">
             <i class="fa-solid fa-heart text-red-400 text-[10px]"></i> {{ total_likes }} likes
             <span class="mx-1">·</span>
-            <i class="fa-regular fa-comment text-indigo-400 text-[10px]"></i> {{ total_comments }} comments
+            <i class="fa-regular fa-comment text-indigo-400 text-[10px]"></i> {{ total_comments }} commentaires
         </div>
     </div>
 
@@ -76,9 +76,9 @@
             </div>
         </div>
         <div class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ conversion }}%</div>
-        <div class="text-xs text-gray-400 font-medium mt-1">Conversion Rate</div>
+        <div class="text-xs text-gray-400 font-medium mt-1">Taux de conversion</div>
         <div class="text-[11px] text-gray-500 mt-2">
-            <span class="font-semibold text-amber-600">{{ total_follows }}</span> total follows
+            <span class="font-semibold text-amber-600">{{ total_follows }}</span> abonnements
         </div>
     </div>
 
@@ -91,12 +91,12 @@
     <div class="chart-card lg:col-span-2">
         <div class="flex items-center justify-between mb-5">
             <div>
-                <h2 class="text-base font-bold text-gray-900">Activity Overview</h2>
-                <p class="text-xs text-gray-400 mt-0.5">Publications over the last 7 days</p>
+                <h2 class="text-base font-bold text-gray-900">Activité globale</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Publications sur les 7 derniers jours</p>
             </div>
-            <div class="flex gap-1.5">
-                <button class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-600">7D</button>
-                <button class="px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-400 hover:bg-gray-100 transition">30D</button>
+        <div class="flex gap-1.5">
+                <button id="btn-7j"  onclick="loadChart(7)"  class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-600 transition">7J</button>
+                <button id="btn-30j" onclick="loadChart(30)" class="px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-400 hover:bg-gray-100 transition">30J</button>
             </div>
         </div>
         <div class="relative w-full" style="height:260px;">
@@ -107,8 +107,8 @@
     <!-- Doughnut Chart -->
     <div class="chart-card">
         <div class="mb-5">
-            <h2 class="text-base font-bold text-gray-900">Tag Distribution</h2>
-            <p class="text-xs text-gray-400 mt-0.5">Top categories by usage</p>
+            <h2 class="text-base font-bold text-gray-900">Distribution des tags</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Top catégories par usage</p>
         </div>
         <div class="relative w-full flex items-center justify-center" style="height:260px;">
             <canvas id="tagChart"></canvas>
@@ -124,11 +124,11 @@
     <div class="chart-card lg:col-span-2">
         <div class="flex items-center justify-between mb-5">
             <div>
-                <h2 class="text-base font-bold text-gray-900">Recent Activity</h2>
-                <p class="text-xs text-gray-400 mt-0.5">Latest platform interactions</p>
+                <h2 class="text-base font-bold text-gray-900">Activité récente</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Dernières interactions sur la plateforme</p>
             </div>
             <a href="{% url 'dashboard:home' %}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
-                View All <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
+                Tout voir <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i>
             </a>
         </div>
 
@@ -136,49 +136,70 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>User</th>
+                        <th>Utilisateur</th>
                         <th>Action</th>
-                        <th>Status</th>
+                        <th>Type</th>
                         <th>Date</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for notif in recent_notifs %}
                     <tr>
+                        <!-- ── Avatar réel ou initiale ── -->
                         <td>
                             <div class="flex items-center gap-2.5">
-                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                                     style="background: linear-gradient(135deg, #818cf8, #6366f1);">
-                                    {% if notif.expediteur %}{{ notif.expediteur.username|make_list|first|upper }}{% else %}?{% endif %}
+                                <div class="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0 shadow-sm">
+                                    {% if notif.expediteur and notif.expediteur.profil.avatar %}
+                                        <img src="{{ notif.expediteur.profil.avatar.url }}"
+                                             alt="{{ notif.expediteur.username }}"
+                                             class="w-full h-full object-cover">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-white text-xs font-bold"
+                                             style="background: var(--brand-gradient);">
+                                            {% if notif.expediteur %}{{ notif.expediteur.username|make_list|first|upper }}{% else %}?{% endif %}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                                <span class="font-semibold text-gray-800">
-                                    {% if notif.expediteur %}{{ notif.expediteur.username }}{% else %}System{% endif %}
+                                <span class="font-semibold text-gray-800 text-sm">
+                                    {% if notif.expediteur %}{{ notif.expediteur.username }}{% else %}Système{% endif %}
                                 </span>
                             </div>
                         </td>
+
                         <td>
-                            <div class="max-w-xs truncate text-gray-600">{{ notif.message }}</div>
+                            <div class="max-w-xs truncate text-gray-600 text-sm">{{ notif.message }}</div>
                         </td>
+
+                        <!-- ── Badges types ── -->
                         <td>
                             {% if notif.type == 'like' %}
-                                <span class="badge badge-danger"><i class="fa-solid fa-heart text-[8px]"></i> Like</span>
+                                <span class="badge" style="background:#fce7f3;color:#9d174d;">
+                                    <i class="fa-solid fa-heart text-[8px]"></i> Like
+                                </span>
                             {% elif notif.type == 'comment' %}
-                                <span class="badge badge-info"><i class="fa-solid fa-comment text-[8px]"></i> Comment</span>
+                                <span class="badge" style="background:#eef2ff;color:#3730a3;">
+                                    <i class="fa-solid fa-comment text-[8px]"></i> Commentaire
+                                </span>
                             {% elif notif.type == 'follow' %}
-                                <span class="badge badge-success"><i class="fa-solid fa-user-plus text-[8px]"></i> Follow</span>
+                                <span class="badge" style="background:#d1fae5;color:#065f46;">
+                                    <i class="fa-solid fa-user-plus text-[8px]"></i> Abonnement
+                                </span>
                             {% else %}
-                                <span class="badge badge-warning"><i class="fa-solid fa-bell text-[8px]"></i> Notification</span>
+                                <span class="badge" style="background:#fef3c7;color:#92400e;">
+                                    <i class="fa-solid fa-bell text-[8px]"></i> Notif
+                                </span>
                             {% endif %}
                         </td>
+
                         <td>
                             <span class="text-xs text-gray-400 whitespace-nowrap">{{ notif.date_creation|date:"d M Y, H:i" }}</span>
                         </td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="4" class="text-center text-gray-400 py-8">
-                            <i class="fa-solid fa-inbox text-2xl mb-2 block"></i>
-                            No activity yet
+                        <td colspan="4" class="text-center text-gray-400 py-10">
+                            <i class="fa-solid fa-inbox text-3xl mb-3 block text-gray-200"></i>
+                            Aucune activité pour le moment
                         </td>
                     </tr>
                     {% endfor %}
@@ -187,28 +208,35 @@
         </div>
     </div>
 
-    <!-- Right: Leaderboards -->
+    <!-- Right column -->
     <div class="space-y-5">
 
-        <!-- Top Users -->
+        <!-- Top Contributors -->
         <div class="chart-card">
             <h3 class="text-sm font-bold text-gray-900 mb-4">
-                <i class="fa-solid fa-trophy text-amber-400 mr-2"></i>Top Contributors
+                <i class="fa-solid fa-trophy text-amber-400 mr-2"></i>Top Contributeurs
             </h3>
             <div class="space-y-3">
                 {% for u in top_users %}
                 <div class="flex items-center gap-3">
-                    <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0"
-                         style="background: linear-gradient(135deg, {% cycle '#818cf8' '#a78bfa' '#f472b6' '#34d399' '#fbbf24' %}, {% cycle '#6366f1' '#7c3aed' '#ec4899' '#10b981' '#f59e0b' %});">
-                        {{ u.username|make_list|first|upper }}
+                    <!-- Avatar réel -->
+                    <div class="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0 shadow-sm">
+                        {% if u.profil.avatar %}
+                            <img src="{{ u.profil.avatar.url }}" alt="{{ u.username }}" class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-white text-xs font-bold"
+                                 style="background: var(--brand-gradient);">
+                                {{ u.username|make_list|first|upper }}
+                            </div>
+                        {% endif %}
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="text-sm font-semibold text-gray-800 truncate">{{ u.username }}</div>
                     </div>
-                    <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2 py-1 rounded-lg">{{ u.pub_count }}</span>
+                    <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">{{ u.pub_count }}</span>
                 </div>
                 {% empty %}
-                <p class="text-xs text-gray-400 text-center py-4">No data yet</p>
+                <p class="text-xs text-gray-400 text-center py-4">Aucune donnée</p>
                 {% endfor %}
             </div>
         </div>
@@ -216,57 +244,71 @@
         <!-- Most Liked -->
         <div class="chart-card">
             <h3 class="text-sm font-bold text-gray-900 mb-4">
-                <i class="fa-solid fa-fire text-red-400 mr-2"></i>Most Liked
+                <i class="fa-solid fa-fire text-red-400 mr-2"></i>Plus aimés
             </h3>
             <div class="space-y-3">
                 {% for pub in most_liked %}
                 <div class="flex items-center gap-3">
                     {% if pub.image %}
-                    <div class="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 bg-gray-100 shadow-sm">
                         <img src="{{ pub.image.url }}" alt="" class="w-full h-full object-cover">
                     </div>
                     {% endif %}
                     <div class="flex-1 min-w-0">
                         <div class="text-sm font-semibold text-gray-800 truncate">{{ pub.titre }}</div>
-                        <div class="text-[11px] text-gray-400">by {{ pub.utilisateur.username }}</div>
+                        <!-- Avatar auteur -->
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <div class="w-4 h-4 rounded-full overflow-hidden flex-shrink-0">
+                                {% if pub.utilisateur.profil.avatar %}
+                                    <img src="{{ pub.utilisateur.profil.avatar.url }}" alt="" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-white text-[8px] font-bold"
+                                         style="background: var(--brand-gradient);">
+                                        {{ pub.utilisateur.username|make_list|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <span class="text-[11px] text-gray-400">{{ pub.utilisateur.username }}</span>
+                        </div>
                     </div>
                     <span class="flex items-center gap-1 text-xs font-bold text-red-400">
                         <i class="fa-solid fa-heart text-[10px]"></i> {{ pub.like_count }}
                     </span>
                 </div>
                 {% empty %}
-                <p class="text-xs text-gray-400 text-center py-4">No data yet</p>
+                <p class="text-xs text-gray-400 text-center py-4">Aucune donnée</p>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- Quick stats -->
-        <div class="chart-card" style="background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <!-- Platform Health — logo ⚡ au lieu de fusée -->
+        <div class="chart-card" style="background: var(--brand-gradient);">
             <div class="flex items-center gap-3 mb-4">
                 <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur">
-                    <i class="fa-solid fa-rocket text-white text-lg" style="transform:rotate(-45deg);"></i>
+                    <!-- ⚡ même icône que le logo PinGallery -->
+                    <i class="fa-solid fa-bolt-lightning text-white text-lg"></i>
                 </div>
                 <div>
-                    <h3 class="text-sm font-bold text-white">Platform Health</h3>
-                    <p class="text-[11px] text-white/60">Overall statistics</p>
+                    <h3 class="text-sm font-bold text-white">Santé de la plateforme</h3>
+                    <p class="text-[11px] text-white/60">Statistiques globales</p>
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3">
-                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                <div class="bg-white/15 rounded-xl p-3 backdrop-blur">
                     <div class="text-lg font-extrabold text-white">{{ total_albums }}</div>
-                    <div class="text-[11px] text-white/60">Albums</div>
+                    <div class="text-[11px] text-white/70">Albums</div>
                 </div>
-                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                <div class="bg-white/15 rounded-xl p-3 backdrop-blur">
                     <div class="text-lg font-extrabold text-white">{{ total_follows }}</div>
-                    <div class="text-[11px] text-white/60">Follows</div>
+                    <div class="text-[11px] text-white/70">Abonnements</div>
                 </div>
-                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                <div class="bg-white/15 rounded-xl p-3 backdrop-blur">
                     <div class="text-lg font-extrabold text-white">{{ total_likes }}</div>
-                    <div class="text-[11px] text-white/60">Likes</div>
+                    <div class="text-[11px] text-white/70">Likes</div>
                 </div>
-                <div class="bg-white/10 rounded-xl p-3 backdrop-blur">
+                <div class="bg-white/15 rounded-xl p-3 backdrop-blur">
                     <div class="text-lg font-extrabold text-white">{{ total_comments }}</div>
-                    <div class="text-[11px] text-white/60">Comments</div>
+                    <div class="text-[11px] text-white/70">Commentaires</div>
                 </div>
             </div>
         </div>
@@ -278,21 +320,75 @@
 
 {% block extra_js %}
 <script>
+/* ════════ URLs Django passées au JS ════════ */
+const CHART_URL_7  = "{% url 'dashboard:home' %}?chart=7";
+const CHART_URL_30 = "{% url 'dashboard:home' %}?chart=30";
+
+/* ════════ Références globales ════════ */
+let activityChart = null;
+
 document.addEventListener('DOMContentLoaded', function() {
 
-    // ── Activity Area Chart ──────────────────
-    const actCtx = document.getElementById('activityChart').getContext('2d');
+    /* ── Données initiales (7J) fournies par Django ── */
+    const initLabels = {{ chart_labels|safe }};
+    const initData   = {{ chart_data|safe }};
+
+    /* ── Tag Doughnut ─────────────────────────────── */
+    const tagCtx    = document.getElementById('tagChart').getContext('2d');
+    const tagLabels = {{ tag_labels|safe }};
+    const tagData   = {{ tag_data|safe }};
+    const colors    = ['#6366f1','#a855f7','#f472b6','#34d399','#fbbf24','#f97316','#38bdf8','#fb7185'];
+
+    new Chart(tagCtx, {
+        type: 'doughnut',
+        data: {
+            labels: tagLabels.length ? tagLabels : ['Aucune donnée'],
+            datasets: [{
+                data: tagData.length ? tagData : [1],
+                backgroundColor: tagLabels.length ? colors.slice(0, tagLabels.length) : ['#e2e8f0'],
+                borderWidth: 0,
+                hoverOffset: 10,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding:14, usePointStyle:true, pointStyle:'circle',
+                              font:{ family:'Outfit', size:11, weight:'600' }, color:'#64748b' }
+                },
+                tooltip: {
+                    backgroundColor:'#1e1b4b',
+                    titleFont:{ family:'Outfit', weight:'700' },
+                    bodyFont:{ family:'Outfit' }, padding:12, cornerRadius:12
+                }
+            }
+        }
+    });
+
+    /* ── Activity Chart : initialisation ─────────── */
+    buildActivityChart(initLabels, initData);
+});
+
+/* ── Construire / reconstruire le line chart ──────── */
+function buildActivityChart(labels, data) {
+    const actCtx  = document.getElementById('activityChart').getContext('2d');
     const gradient = actCtx.createLinearGradient(0, 0, 0, 260);
-    gradient.addColorStop(0, 'rgba(99,102,241,0.25)');
+    gradient.addColorStop(0, 'rgba(99,102,241,0.22)');
     gradient.addColorStop(1, 'rgba(99,102,241,0.01)');
 
-    new Chart(actCtx, {
+    if (activityChart) activityChart.destroy();
+
+    activityChart = new Chart(actCtx, {
         type: 'line',
         data: {
-            labels: {{ chart_labels|safe }},
+            labels,
             datasets: [{
                 label: 'Publications',
-                data: {{ chart_data|safe }},
+                data,
                 borderColor: '#6366f1',
                 backgroundColor: gradient,
                 borderWidth: 2.5,
@@ -302,7 +398,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 pointBorderColor: '#fff',
                 pointBorderWidth: 2,
                 pointRadius: 4,
-                pointHoverRadius: 6,
+                pointHoverRadius: 7,
                 pointHoverBackgroundColor: '#4f46e5',
             }]
         },
@@ -312,80 +408,53 @@ document.addEventListener('DOMContentLoaded', function() {
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: '#1e1b4b',
-                    titleFont: { family: 'Inter', weight: '600' },
-                    bodyFont: { family: 'Inter' },
-                    padding: 12,
-                    cornerRadius: 10,
-                    displayColors: false,
+                    backgroundColor:'#1e1b4b',
+                    titleFont:{ family:'Outfit', weight:'700' },
+                    bodyFont:{ family:'Outfit' }, padding:12, cornerRadius:12, displayColors:false
                 }
             },
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { font: { family: 'Inter', size: 11, weight: '500' }, color: '#9ca3af' },
+                    ticks: { font:{ family:'Outfit', size:11, weight:'600' }, color:'#9ca3af' },
                     border: { display: false },
                 },
                 y: {
-                    grid: { color: '#f3f4f6', drawBorder: false },
-                    ticks: {
-                        font: { family: 'Inter', size: 11, weight: '500' }, color: '#9ca3af',
-                        stepSize: 1,
-                    },
+                    grid: { color:'#f1f5f9' },
+                    ticks: { font:{ family:'Outfit', size:11, weight:'600' }, color:'#9ca3af', stepSize:1 },
                     border: { display: false },
                     beginAtZero: true,
-                    suggestedMax: 5,
                 }
             },
-            interaction: { intersect: false, mode: 'index' },
+            interaction: { intersect:false, mode:'index' },
         }
     });
+}
 
-    // ── Tag Doughnut Chart ───────────────────
-    const tagCtx = document.getElementById('tagChart').getContext('2d');
-    const tagLabels = {{ tag_labels|safe }};
-    const tagData = {{ tag_data|safe }};
+/* ── Chargement 7J / 30J ──────────────────────────── */
+function loadChart(days) {
+    /* Mise à jour visuelle des boutons */
+    const btn7  = document.getElementById('btn-7j');
+    const btn30 = document.getElementById('btn-30j');
+    const active   = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-600 transition';
+    const inactive = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-gray-400 hover:bg-gray-100 transition';
+    btn7.className  = days === 7  ? active : inactive;
+    btn30.className = days === 30 ? active : inactive;
 
-    const doughnutColors = [
-        '#6366f1', '#a78bfa', '#f472b6', '#34d399', '#fbbf24', '#f97316'
-    ];
+    /* Spinner léger sur le canvas */
+    const canvas = document.getElementById('activityChart');
+    canvas.style.opacity = '0.4';
 
-    new Chart(tagCtx, {
-        type: 'doughnut',
-        data: {
-            labels: tagLabels.length ? tagLabels : ['No Data'],
-            datasets: [{
-                data: tagData.length ? tagData : [1],
-                backgroundColor: tagLabels.length ? doughnutColors.slice(0, tagLabels.length) : ['#e5e7eb'],
-                borderWidth: 0,
-                hoverOffset: 8,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '70%',
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        padding: 16,
-                        usePointStyle: true,
-                        pointStyle: 'circle',
-                        font: { family: 'Inter', size: 11, weight: '500' },
-                        color: '#6b7280',
-                    }
-                },
-                tooltip: {
-                    backgroundColor: '#1e1b4b',
-                    titleFont: { family: 'Inter', weight: '600' },
-                    bodyFont: { family: 'Inter' },
-                    padding: 12,
-                    cornerRadius: 10,
-                }
-            }
-        }
-    });
-});
+    /* Appel AJAX vers Django */
+    fetch(`{% url 'dashboard:home' %}?chart=${days}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(d => {
+        canvas.style.opacity = '1';
+        buildActivityChart(d.labels, d.data);
+    })
+    .catch(() => { canvas.style.opacity = '1'; });
+}
 </script>
 {% endblock %}

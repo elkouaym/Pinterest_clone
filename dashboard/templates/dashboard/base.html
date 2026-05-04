@@ -5,221 +5,271 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Admin Dashboard{% endblock %}</title>
-    <meta name="description" content="Antigravity Admin Dashboard — Space-themed digital real estate management">
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Same fonts as PinGallery -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     <style>
-        * { font-family: 'Inter', sans-serif; }
+        :root {
+            --brand-primary:  #6366f1;
+            --brand-secondary:#a855f7;
+            --brand-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --glass-bg:       rgba(255,255,255,0.75);
+            --glass-border:   rgba(255,255,255,0.18);
+            --sidebar-w:      260px;
+            --sidebar-w-col:  76px;
+        }
 
-        /* ── Sidebar ────────────────────────────── */
+        * { font-family: 'Outfit', sans-serif; }
+
+        body {
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* ── Sidebar ──────────────────────────────────── */
         .sidebar {
-            background: linear-gradient(180deg, #0f0a2a 0%, #1a1145 50%, #0d0b2e 100%);
-            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            width: 280px;
+            width: var(--sidebar-w);
             min-height: 100vh;
             position: fixed;
-            left: 0;
-            top: 0;
+            left: 0; top: 0;
             z-index: 100;
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
-        .sidebar.collapsed { width: 80px; }
+        .sidebar.collapsed { width: var(--sidebar-w-col); }
         .sidebar.collapsed .nav-label,
         .sidebar.collapsed .sidebar-logo-text,
-        .sidebar.collapsed .sidebar-subtitle { display: none; }
-        .sidebar.collapsed .nav-link { justify-content: center; padding: 0.75rem; }
-        .sidebar.collapsed .nav-icon { margin-right: 0; }
-        .sidebar.collapsed .sidebar-header { padding: 1.25rem 0; justify-content: center; }
+        .sidebar.collapsed .sidebar-subtitle,
+        .sidebar.collapsed .nav-section-label { display: none; }
+        .sidebar.collapsed .nav-link { justify-content: center; padding: 0.7rem; }
+        .sidebar.collapsed .nav-icon  { margin-right: 0; }
+        .sidebar.collapsed .sidebar-header { justify-content: center; padding: 1.25rem 0.5rem; }
 
         .sidebar-header {
-            padding: 1.5rem 1.5rem 0.5rem;
+            padding: 1.5rem 1.25rem 1rem;
             display: flex;
             align-items: center;
             gap: 0.75rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .sidebar-logo-icon {
+            width: 40px; height: 40px;
+            background: var(--brand-gradient);
+            border-radius: 0.875rem;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+            box-shadow: 0 6px 20px rgba(99,102,241,0.35);
+            flex-shrink: 0;
+            transition: transform 0.3s;
+        }
+        .sidebar-logo-icon:hover { transform: rotate(12deg); }
+
+        .sidebar-logo-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #1e293b;
+        }
+        .sidebar-logo-text span { color: #6366f1; }
+        .sidebar-subtitle {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        nav.sidebar-nav { flex: 1; padding: 1rem 0.75rem; overflow-y: auto; }
+
+        .nav-section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #cbd5e1;
+            padding: 0 0.75rem;
+            margin: 1rem 0 0.35rem;
         }
 
         .nav-link {
             display: flex;
             align-items: center;
-            padding: 0.75rem 1.5rem;
-            color: rgba(255,255,255,0.55);
-            font-weight: 500;
+            padding: 0.65rem 0.875rem;
+            color: #64748b;
+            font-weight: 600;
             font-size: 0.9rem;
-            border-radius: 0.75rem;
-            margin: 0.2rem 0.75rem;
+            border-radius: 0.875rem;
+            margin: 0.1rem 0;
             transition: all 0.2s;
             text-decoration: none;
             white-space: nowrap;
+            gap: 0.75rem;
         }
-        .nav-link:hover { color: white; background: rgba(255,255,255,0.08); }
+        .nav-link:hover {
+            color: #6366f1;
+            background: #eef2ff;
+        }
         .nav-link.active {
             color: white;
-            background: linear-gradient(135deg, rgba(99,102,241,0.35), rgba(168,85,247,0.25));
-            box-shadow: 0 0 20px rgba(99,102,241,0.15);
+            background: var(--brand-gradient);
+            box-shadow: 0 4px 15px rgba(99,102,241,0.3);
         }
-        .nav-icon { width: 20px; text-align: center; margin-right: 0.875rem; font-size: 1.05rem; flex-shrink: 0; }
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
 
-        /* ── Main area ──────────────────────────── */
+        /* Sidebar bottom */
+        .sidebar-footer {
+            padding: 0.75rem;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        /* ── Main area ────────────────────────────────── */
         .main-area {
-            margin-left: 280px;
-            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-left: var(--sidebar-w);
+            transition: margin-left 0.3s cubic-bezier(0.4,0,0.2,1);
             min-height: 100vh;
-            background: #f0f1f5;
         }
-        .main-area.expanded { margin-left: 80px; }
+        .main-area.expanded { margin-left: var(--sidebar-w-col); }
 
-        /* ── Topbar ─────────────────────────────── */
+        /* ── Topbar ───────────────────────────────────── */
         .topbar {
-            background: rgba(255,255,255,0.85);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(0,0,0,0.06);
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border);
             position: sticky;
             top: 0;
             z-index: 50;
         }
 
-        /* ── Star particles ─────────────────────── */
-        .star-field { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-        .star {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            animation: twinkle var(--dur) ease-in-out infinite alternate;
-        }
-        @keyframes twinkle {
-            0% { opacity: 0.1; transform: scale(0.8); }
-            100% { opacity: var(--max-opacity); transform: scale(1.2); }
-        }
-
-        /* ── Orbit ring in sidebar ──────────────── */
-        .orbit-ring {
-            position: absolute;
-            border: 1px solid rgba(99,102,241,0.08);
-            border-radius: 50%;
-            animation: orbit-spin 30s linear infinite;
-        }
-        @keyframes orbit-spin { 100% { transform: rotate(360deg); } }
-
-        /* ── KPI Cards ──────────────────────────── */
+        /* ── KPI Cards ────────────────────────────────── */
         .kpi-card {
             background: white;
-            border-radius: 1.25rem;
+            border-radius: 1.5rem;
             padding: 1.5rem;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid rgba(0,0,0,0.04);
+            border: 1.5px solid #e2e8f0;
             position: relative;
             overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.19,1,0.22,1);
         }
         .kpi-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -12px rgba(99,102,241,0.15);
+            border-color: #c7d2fe;
         }
         .kpi-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
+            top: 0; left: 0; right: 0;
             height: 3px;
-            border-radius: 1.25rem 1.25rem 0 0;
+            border-radius: 1.5rem 1.5rem 0 0;
         }
-        .kpi-card.indigo::before { background: linear-gradient(90deg, #818cf8, #6366f1); }
-        .kpi-card.purple::before { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
+        .kpi-card.indigo::before  { background: var(--brand-gradient); }
+        .kpi-card.purple::before  { background: linear-gradient(90deg, #a78bfa, #7c3aed); }
         .kpi-card.emerald::before { background: linear-gradient(90deg, #34d399, #10b981); }
-        .kpi-card.amber::before { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+        .kpi-card.amber::before   { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
 
-        /* ── Chart Cards ────────────────────────── */
+        /* ── Chart card ───────────────────────────────── */
         .chart-card {
             background: white;
-            border-radius: 1.25rem;
+            border-radius: 1.5rem;
             padding: 1.5rem;
-            border: 1px solid rgba(0,0,0,0.04);
+            border: 1.5px solid #e2e8f0;
         }
 
-        /* ── Table ──────────────────────────────── */
-        .data-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
+        /* ── Table ────────────────────────────────────── */
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; }
         .data-table thead th {
-            background: #f9fafb;
+            background: #f8fafc;
             padding: 0.875rem 1rem;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #6b7280;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #94a3b8;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid #e2e8f0;
             text-align: left;
-            border-bottom: 1px solid #e5e7eb;
         }
-        .data-table thead th:first-child { border-radius: 0.75rem 0 0 0; }
-        .data-table thead th:last-child { border-radius: 0 0.75rem 0 0; }
         .data-table tbody td {
             padding: 0.875rem 1rem;
             font-size: 0.875rem;
-            border-bottom: 1px solid #f3f4f6;
+            border-bottom: 1px solid #f1f5f9;
             color: #374151;
         }
         .data-table tbody tr { transition: background 0.15s; }
-        .data-table tbody tr:hover { background: #f9fafb; }
+        .data-table tbody tr:hover { background: #f8fafc; }
 
-        /* ── Badges ─────────────────────────────── */
+        /* ── Badges (same palette as PinGallery tags) ── */
         .badge {
             display: inline-flex;
             align-items: center;
             gap: 0.25rem;
-            padding: 0.25rem 0.625rem;
+            padding: 0.25rem 0.75rem;
             font-size: 0.7rem;
-            font-weight: 600;
+            font-weight: 700;
             border-radius: 100px;
         }
+        .badge-indigo  { background: #eef2ff; color: #4338ca; }
         .badge-success { background: #d1fae5; color: #065f46; }
         .badge-warning { background: #fef3c7; color: #92400e; }
-        .badge-info    { background: #e0e7ff; color: #3730a3; }
         .badge-danger  { background: #fce7f3; color: #9d174d; }
 
-        /* ── Growth indicators ──────────────────── */
-        .growth-up { color: #10b981; }
+        /* ── Growth indicators ─────────────────────────── */
+        .growth-up   { color: #10b981; }
         .growth-down { color: #ef4444; }
-        .growth-neutral { color: #6b7280; }
 
-        /* ── Profile dropdown ───────────────────── */
+        /* ── Profile dropdown ──────────────────────────── */
         .profile-dropdown { display: none; }
-        .profile-dropdown.open { display: block; }
+        .profile-dropdown.open { display: block; animation: slideDown 0.25s ease-out; }
 
-        /* ── Scrollbar ──────────────────────────── */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Scrollbar ─────────────────────────────────── */
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-        /* ── Responsive ─────────────────────────── */
+        /* ── Responsive ────────────────────────────────── */
         @media (max-width: 1024px) {
-            .sidebar { width: 80px; }
+            .sidebar { width: var(--sidebar-w-col); }
             .sidebar .nav-label,
             .sidebar .sidebar-logo-text,
-            .sidebar .sidebar-subtitle { display: none; }
-            .sidebar .nav-link { justify-content: center; padding: 0.75rem; }
+            .sidebar .sidebar-subtitle,
+            .sidebar .nav-section-label { display: none; }
+            .sidebar .nav-link { justify-content: center; padding: 0.7rem; }
             .sidebar .nav-icon { margin-right: 0; }
             .sidebar .sidebar-header { justify-content: center; }
-            .main-area { margin-left: 80px; }
+            .main-area { margin-left: var(--sidebar-w-col); }
         }
         @media (max-width: 640px) {
-            .sidebar { width: 0; }
+            .sidebar { width: 0; border: none; }
+            .sidebar.mobile-open { width: var(--sidebar-w); border-right: 1px solid #e2e8f0; }
             .main-area { margin-left: 0; }
-            .sidebar.mobile-open { width: 280px; }
         }
 
-        /* ── Subtle pulse for live dot ──────────── */
+        /* ── Live dot ──────────────────────────────────── */
         @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.5); }
+            0%,100% { opacity:1; transform:scale(1); }
+            50%      { opacity:0.5; transform:scale(1.6); }
         }
         .live-dot {
             width: 8px; height: 8px;
@@ -227,209 +277,240 @@
             border-radius: 50%;
             animation: pulse-dot 2s ease-in-out infinite;
         }
+
+        /* ── Search bar (mirrors PinGallery) ───────────── */
+        .search-bar {
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 1rem;
+            transition: all 0.2s;
+            outline: none;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            font-size: 0.875rem;
+            width: 100%;
+            font-family: 'Outfit', sans-serif;
+        }
+        .search-bar:focus {
+            background: white;
+            border-color: #818cf8;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        }
     </style>
 </head>
-<body class="antialiased text-gray-900">
+<body class="antialiased">
 
-    <!-- ═══════════════ SIDEBAR ═══════════════ -->
-    <aside class="sidebar" id="sidebar">
+<!-- ════════════════════════ SIDEBAR ════════════════════════ -->
+<aside class="sidebar" id="sidebar">
 
-        <!-- Star particles -->
-        <div class="star-field" id="star-field"></div>
-
-        <!-- Orbit decorations -->
-        <div class="orbit-ring" style="width:300px;height:300px;top:-80px;right:-120px;"></div>
-        <div class="orbit-ring" style="width:200px;height:200px;bottom:-60px;left:-80px;animation-duration:20s;animation-direction:reverse;"></div>
-
-        <!-- Logo -->
-        <div class="sidebar-header relative z-10">
-            <div style="width:38px;height:38px;background:linear-gradient(135deg,#818cf8,#6366f1);border-radius:0.75rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(99,102,241,0.4);flex-shrink:0;">
-                <i class="fa-solid fa-rocket text-white text-sm" style="transform:rotate(-45deg);"></i>
-            </div>
-            <div>
-                <div class="sidebar-logo-text" style="color:white;font-weight:800;font-size:1.15rem;line-height:1.2;letter-spacing:-0.02em;">Admin</div>
-                <div class="sidebar-subtitle" style="color:rgba(255,255,255,0.35);font-size:0.65rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;">Dashboard</div>
-            </div>
+    <!-- Logo — same look as PinGallery navbar -->
+    <div class="sidebar-header">
+        <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-bolt-lightning"></i>
         </div>
-
-        <!-- Nav Sections -->
-        <nav class="mt-6 relative z-10">
-            <div style="padding:0 1.5rem;margin-bottom:0.5rem;">
-                <span class="nav-label" style="font-size:0.65rem;font-weight:600;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;">Main</span>
-            </div>
-            <a href="{% url 'dashboard:home' %}" class="nav-link {% if active_page == 'home' %}active{% endif %}">
-                <i class="fa-solid fa-chart-pie nav-icon"></i>
-                <span class="nav-label">Overview</span>
-            </a>
-            <a href="{% url 'dashboard:properties' %}" class="nav-link {% if active_page == 'properties' %}active{% endif %}">
-                <i class="fa-solid fa-images nav-icon"></i>
-                <span class="nav-label">Properties</span>
-            </a>
-            <a href="{% url 'dashboard:users' %}" class="nav-link {% if active_page == 'users' %}active{% endif %}">
-                <i class="fa-solid fa-users nav-icon"></i>
-                <span class="nav-label">Users</span>
-            </a>
-
-            <div style="padding:0 1.5rem;margin:1.25rem 0 0.5rem;">
-                <span class="nav-label" style="font-size:0.65rem;font-weight:600;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;">System</span>
-            </div>
-            <a href="/django-admin/" class="nav-link">
-                <i class="fa-solid fa-gear nav-icon"></i>
-                <span class="nav-label">Settings</span>
-            </a>
-        </nav>
-
-        <!-- Sidebar bottom: collapse toggle -->
-        <div style="position:absolute;bottom:1.5rem;left:0;right:0;padding:0 0.75rem;" class="relative z-10">
-            <button onclick="toggleSidebar()" class="nav-link w-full" style="margin:0;">
-                <i class="fa-solid fa-angles-left nav-icon" id="collapse-icon"></i>
-                <span class="nav-label">Collapse</span>
-            </button>
+        <div>
+            <div class="sidebar-logo-text">Pin<span>Gallery</span></div>
+            <div class="sidebar-subtitle">Admin</div>
         </div>
-    </aside>
-
-    <!-- ═══════════════ MAIN AREA ═══════════════ -->
-    <div class="main-area" id="main-area">
-
-        <!-- ── TOPBAR ──────────────────────────── -->
-        <header class="topbar px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-
-                <!-- Mobile menu -->
-                <button onclick="toggleMobileSidebar()" class="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-100 transition text-gray-600">
-                    <i class="fa-solid fa-bars text-lg"></i>
-                </button>
-
-                <!-- Breadcrumb + Title -->
-                <div class="hidden sm:flex items-center gap-3">
-                    <h1 class="text-lg font-bold text-gray-900">{% block page_title %}Dashboard{% endblock %}</h1>
-                    <div class="live-dot"></div>
-                    <span class="text-xs text-gray-400 font-medium">Live</span>
-                </div>
-
-                <!-- Search -->
-                <div class="flex-1 max-w-md mx-6">
-                    <div class="relative group">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-indigo-500 transition-colors text-sm"></i>
-                        </div>
-                        <input type="text" placeholder="Search anything..."
-                            class="w-full pl-10 pr-4 py-2.5 bg-gray-100/80 border-transparent rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 transition-all outline-none border">
-                    </div>
-                </div>
-
-                <!-- Right actions -->
-                <div class="flex items-center gap-1.5">
-
-                    <!-- Notifications bell -->
-                    <button class="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-100 transition text-gray-500 hover:text-indigo-600 relative">
-                        <i class="fa-solid fa-bell"></i>
-                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>
-                    </button>
-
-                    <!-- Separator -->
-                    <div class="w-px h-8 bg-gray-200 mx-2 hidden sm:block"></div>
-
-                    <!-- Profile dropdown -->
-                    <div class="relative" id="profile-container">
-                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-100 transition">
-                            <div class="w-8 h-8 rounded-lg overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
-                                {{ request.user.username|make_list|first|upper }}
-                            </div>
-                            <div class="hidden sm:block text-left">
-                                <div class="text-sm font-semibold text-gray-800 leading-tight">{{ request.user.username }}</div>
-                                <div class="text-[10px] text-gray-400 leading-tight">Administrator</div>
-                            </div>
-                            <i class="fa-solid fa-chevron-down text-gray-400 text-[10px] hidden sm:block"></i>
-                        </button>
-
-                        <div id="profile-dropdown" class="profile-dropdown absolute right-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
-                            <div class="px-4 py-3 border-b border-gray-100">
-                                <p class="text-sm font-bold text-gray-800">{{ request.user.username }}</p>
-                                <p class="text-xs text-gray-400">{{ request.user.email|default:"admin@antigravity.io" }}</p>
-                            </div>
-                            <div class="py-1">
-                                <a href="{% url 'profil' request.user.username %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                                    <i class="fa-solid fa-user text-gray-400 w-4 text-center"></i> My Profile
-                                </a>
-                                <a href="{% url 'accueil' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                                    <i class="fa-solid fa-globe text-gray-400 w-4 text-center"></i> View Site
-                                </a>
-                                <a href="/django-admin/" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
-                                    <i class="fa-solid fa-gear text-gray-400 w-4 text-center"></i> Django Admin
-                                </a>
-                            </div>
-                            <div class="border-t border-gray-100 py-1">
-                                <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors">
-                                    <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Logout
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </header>
-
-        <!-- ── PAGE CONTENT ────────────────────── -->
-        <main class="px-6 lg:px-8 py-6">
-            {% block dashboard_content %}
-            {% endblock %}
-        </main>
-
     </div>
 
-    <!-- ═══════════════ SCRIPTS ═══════════════ -->
-    <script>
-        // ── Stars ──────────────────────────────
-        (function generateStars() {
-            const field = document.getElementById('star-field');
-            if (!field) return;
-            for (let i = 0; i < 50; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                const size = Math.random() * 2 + 1;
-                star.style.width = size + 'px';
-                star.style.height = size + 'px';
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
-                star.style.setProperty('--max-opacity', (Math.random() * 0.5 + 0.3).toString());
-                star.style.animationDelay = Math.random() * 5 + 's';
-                field.appendChild(star);
-            }
-        })();
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main</div>
+        <a href="{% url 'dashboard:home' %}" class="nav-link {% if active_page == 'home' %}active{% endif %}">
+            <i class="fa-solid fa-chart-pie nav-icon"></i>
+            <span class="nav-label">Overview</span>
+        </a>
+        <a href="{% url 'dashboard:properties' %}" class="nav-link {% if active_page == 'properties' %}active{% endif %}">
+            <i class="fa-solid fa-images nav-icon"></i>
+            <span class="nav-label">Publications</span>
+        </a>
+        <a href="{% url 'dashboard:users' %}" class="nav-link {% if active_page == 'users' %}active{% endif %}">
+            <i class="fa-solid fa-users nav-icon"></i>
+            <span class="nav-label">Utilisateurs</span>
+        </a>
 
-        // ── Sidebar ────────────────────────────
-        function toggleSidebar() {
-            const sb = document.getElementById('sidebar');
-            const main = document.getElementById('main-area');
-            const icon = document.getElementById('collapse-icon');
-            sb.classList.toggle('collapsed');
-            main.classList.toggle('expanded');
-            if (sb.classList.contains('collapsed')) {
-                icon.className = 'fa-solid fa-angles-right nav-icon';
-            } else {
-                icon.className = 'fa-solid fa-angles-left nav-icon';
-            }
-        }
-        function toggleMobileSidebar() {
-            document.getElementById('sidebar').classList.toggle('mobile-open');
-        }
+        <div class="nav-section-label">Système</div>
+        <a href="/django-admin/" class="nav-link">
+            <i class="fa-solid fa-gear nav-icon"></i>
+            <span class="nav-label">Paramètres</span>
+        </a>
+        <a href="{% url 'accueil' %}" class="nav-link">
+            <i class="fa-solid fa-globe nav-icon"></i>
+            <span class="nav-label">Voir le site</span>
+        </a>
+    </nav>
 
-        // ── Profile Dropdown ───────────────────
-        function toggleProfileDropdown() {
-            document.getElementById('profile-dropdown').classList.toggle('open');
-        }
-        document.addEventListener('click', function(e) {
-            const c = document.getElementById('profile-container');
-            if (c && !c.contains(e.target)) {
-                document.getElementById('profile-dropdown').classList.remove('open');
-            }
+    <!-- Collapse button -->
+    <div class="sidebar-footer">
+        <button onclick="toggleSidebar()" class="nav-link w-full" style="background:none;border:none;cursor:pointer;">
+            <i class="fa-solid fa-angles-left nav-icon" id="collapse-icon"></i>
+            <span class="nav-label">Réduire</span>
+        </button>
+    </div>
+</aside>
+
+<!-- ════════════════════════ MAIN ════════════════════════ -->
+<div class="main-area" id="main-area">
+
+    <!-- ── TOPBAR ── -->
+    <header class="topbar px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+
+            <!-- Mobile toggle -->
+            <button onclick="toggleMobileSidebar()" class="lg:hidden w-10 h-10 rounded-xl flex items-center justify-center hover:bg-gray-100 transition text-gray-500">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <!-- Title -->
+            <div class="hidden sm:flex items-center gap-3">
+                <h1 class="text-lg font-black text-gray-900 tracking-tight">{% block page_title %}Dashboard{% endblock %}</h1>
+                <div class="live-dot"></div>
+                <span class="text-xs text-gray-400 font-semibold uppercase tracking-wider">Live</span>
+            </div>
+
+            <!-- Search fonctionnelle -->
+            <form id="admin-search-form" method="GET" class="flex-1 max-w-lg mx-6 hidden sm:flex items-center gap-2">
+                <!-- Sélecteur de cible -->
+                <!-- Sélecteur de cible dynamique -->
+                <div class="relative flex-shrink-0">
+                    <select id="search-target" name="_target"
+                        onchange="updateSearchForm()"
+                        style="appearance:none;-webkit-appearance:none;background:#f1f5f9;border:2px solid transparent;border-radius:0.875rem;padding:0.6rem 2rem 0.6rem 0.875rem;font-size:0.8rem;font-weight:700;color:#6366f1;font-family:'Outfit',sans-serif;outline:none;cursor:pointer;transition:all 0.2s;">
+
+                        {% if active_page != 'properties' %}
+                            <option value="users" {% if active_page == 'users' %}selected{% endif %}>👤 Users</option>
+                        {% endif %}
+
+                        {% if active_page != 'users' %}
+                            <option value="publications" {% if active_page == 'properties' %}selected{% endif %}>🖼️ Publications</option>
+                        {% endif %}
+
+                    </select>
+                    <div style="position:absolute;right:0.5rem;top:50%;transform:translateY(-50%);pointer-events:none;">
+                        <i class="fa-solid fa-chevron-down text-indigo-400 text-[10px]"></i>
+                    </div>
+                </div>
+                <!-- Input -->
+                <div class="relative group flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 group-focus-within:text-indigo-500 transition-colors text-sm"></i>
+                    </div>
+                    <input id="search-input" type="text" name="q"
+                        value="{{ request.GET.q|default:'' }}"
+                        placeholder="Rechercher..."
+                        class="search-bar">
+                </div>
+            </form>
+
+            <!-- Right actions -->
+            <div class="flex items-center gap-3">
+
+                <!-- Profile dropdown -->
+                <div class="relative" id="profile-container">
+                    <button onclick="toggleProfileDropdown()"
+                        class="flex items-center gap-2 p-1 pr-3 rounded-2xl hover:bg-white hover:shadow-lg hover:shadow-gray-100 transition-all border border-transparent hover:border-gray-100 group">
+                        <div class="w-10 h-10 rounded-full overflow-hidden shadow-sm group-hover:scale-110 transition-transform bg-indigo-100 flex items-center justify-center text-indigo-600 font-black text-sm border border-gray-200">
+                            {% if request.user.profil.avatar %}
+                                <img src="{{ request.user.profil.avatar.url }}" alt="{{ request.user.username }}" class="w-full h-full object-cover">
+                            {% else %}
+                                {{ request.user.username|make_list|first|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="hidden sm:block text-left">
+                            <div class="text-sm font-bold text-gray-800 leading-tight">{{ request.user.username }}</div>
+                            <div class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider leading-tight">Admin</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-gray-300 text-[10px] hidden sm:block ml-1"></i>
+                    </button>
+
+                    <div id="profile-dropdown" class="profile-dropdown absolute right-0 top-full mt-3 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                        <div class="px-4 py-3 border-b border-gray-100">
+                            <p class="text-sm font-bold text-gray-800">{{ request.user.username }}</p>
+                            <p class="text-xs text-gray-400">{{ request.user.email|default:"admin@pingallery.io" }}</p>
+                        </div>
+                        <div class="py-1">
+                            <a href="{% url 'profil' request.user.username %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors font-medium">
+                                <i class="fa-solid fa-user text-gray-400 w-4 text-center"></i> Mon profil
+                            </a>
+                            <a href="{% url 'accueil' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors font-medium">
+                                <i class="fa-solid fa-globe text-gray-400 w-4 text-center"></i> Voir le site
+                            </a>
+                            <a href="/django-admin/" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors font-medium">
+                                <i class="fa-solid fa-gear text-gray-400 w-4 text-center"></i> Django Admin
+                            </a>
+                        </div>
+                        <div class="border-t border-gray-100 py-1">
+                            <a href="{% url 'logout' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Déconnexion
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── PAGE CONTENT ── -->
+    <main class="px-6 lg:px-8 py-8">
+        {% block dashboard_content %}{% endblock %}
+    </main>
+
+</div>
+
+<!-- ════════════════════════ SCRIPTS ════════════════════════ -->
+<script>
+    function toggleSidebar() {
+        const sb   = document.getElementById('sidebar');
+        const main = document.getElementById('main-area');
+        const icon = document.getElementById('collapse-icon');
+        sb.classList.toggle('collapsed');
+        main.classList.toggle('expanded');
+        icon.className = sb.classList.contains('collapsed')
+            ? 'fa-solid fa-angles-right nav-icon'
+            : 'fa-solid fa-angles-left nav-icon';
+    }
+    function toggleMobileSidebar() {
+        document.getElementById('sidebar').classList.toggle('mobile-open');
+    }
+    function toggleProfileDropdown() {
+        document.getElementById('profile-dropdown').classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+        const c = document.getElementById('profile-container');
+        if (c && !c.contains(e.target))
+            document.getElementById('profile-dropdown').classList.remove('open');
+    });
+
+    /* ── Search form : redirige vers la bonne page selon la cible ── */
+    const SEARCH_URLS = {
+        users:        "{% url 'dashboard:users' %}",
+        publications: "{% url 'dashboard:properties' %}",
+    };
+    const PLACEHOLDERS = {
+        users:        "Rechercher un utilisateur...",
+        publications: "Rechercher une publication...",
+    };
+
+    function updateSearchForm() {
+        const target = document.getElementById('search-target').value;
+        const form   = document.getElementById('admin-search-form');
+        const input  = document.getElementById('search-input');
+        form.action  = SEARCH_URLS[target];
+        input.placeholder = PLACEHOLDERS[target];
+        input.focus();
+    }
+
+    /* Init */
+    document.addEventListener('DOMContentLoaded', function() {
+        updateSearchForm();
+        /* Soumettre avec Enter */
+        document.getElementById('search-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('admin-search-form').submit();
         });
-    </script>
+    });
+</script>
 
-    {% block extra_js %}{% endblock %}
+{% block extra_js %}{% endblock %}
 
 </body>
 </html>

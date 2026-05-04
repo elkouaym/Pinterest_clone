@@ -12,19 +12,6 @@
             <span class="font-semibold text-gray-700">{{ total_users }}</span> registered users
         </p>
     </div>
-    <form method="GET" class="flex gap-2 w-full sm:w-auto">
-        <div class="relative flex-1 sm:w-72">
-            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                <i class="fa-solid fa-magnifying-glass text-gray-400 text-sm"></i>
-            </div>
-            <input type="text" name="q" value="{{ search_query }}" placeholder="Search users..."
-                class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 transition-all outline-none">
-        </div>
-        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg"
-            style="background: linear-gradient(135deg, #818cf8, #6366f1);">
-            <i class="fa-solid fa-search mr-1"></i> Search
-        </button>
-    </form>
 </div>
 
 <!-- Users table -->
@@ -39,6 +26,7 @@
                     <th>Joined</th>
                     <th>Status</th>
                     <th>Role</th>
+                    <th class="text-right">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,9 +34,13 @@
                 <tr>
                     <td>
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                                 style="background: linear-gradient(135deg, #818cf8, #6366f1);">
-                                {{ u.username|make_list|first|upper }}
+                            <div class="w-9 h-9 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
+                                style="background: linear-gradient(135deg, #818cf8, #6366f1);">
+                                {% if u.profil.avatar %}
+                                    <img src="{{ u.profil.avatar.url }}" alt="{{ u.username }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    {{ u.username|make_list|first|upper }}
+                                {% endif %}
                             </div>
                             <div>
                                 <a href="{% url 'profil' u.username %}" class="font-semibold text-gray-800 hover:text-indigo-600 transition-colors">
@@ -87,10 +79,41 @@
                             </span>
                         {% endif %}
                     </td>
+
+                    <!-- LES ACTIONS (T-reddo Admin wlla T-msse7o) -->
+                    <td class="text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            {% if u != request.user %}
+                                <!-- Bouton Promote (K-t-ban ghir ila ma-kanch deja superuser) -->
+                                {% if not u.is_superuser %}
+                                <a href="{% url 'dashboard:promouvoir_user' u.id %}"
+                                onclick="return confirm('Voulez-vous rendre {{ u.username }} Admin ?');"
+                                class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-100 flex items-center justify-center transition shadow-sm"
+                                title="Rendre Admin">
+                                    <i class="fa-solid fa-crown text-sm"></i>
+                                </a>
+                                {% endif %}
+
+                                <!-- Bouton Supprimer -->
+                                <a href="{% url 'dashboard:supprimer_user' u.id %}"
+                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer définitivement {{ u.username }} ?');"
+                                class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center transition shadow-sm"
+                                title="Supprimer">
+                                    <i class="fa-solid fa-trash text-sm"></i>
+                                </a>
+                            {% else %}
+                                <!-- Ila kan l-user houwa nta (Admin l-7ali) -->
+                                <span class="text-[10px] text-indigo-300 font-bold uppercase tracking-wider bg-indigo-50 px-2 py-1 rounded-md">
+                                    C'est vous
+                                </span>
+                            {% endif %}
+                        </div>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="6" class="text-center text-gray-400 py-8">
+                    <!-- Redit colspan 7 7it zedna l'action -->
+                    <td colspan="7" class="text-center text-gray-400 py-8">
                         <i class="fa-solid fa-users-slash text-2xl mb-2 block"></i>
                         No users found
                     </td>
