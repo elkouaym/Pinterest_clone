@@ -1,0 +1,659 @@
+\documentclass{rapportPFA}
+\usepackage{lipsum}
+\usepackage{titling} 
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\title{Rapport - Template} %Titre du fichier
+
+\begin{document}
+
+%----------- Informations du rapport ---------
+
+
+%insérez ici le nom de votre sujet
+%insérez ici le nom de votre sujet
+\titre{PinGallery} %Titre du fichier .pdf
+
+\sujet{Plateforme Intelligente de Partage d'Images} %Nom du sujet
+
+\enseignant{Mme. Nouhaila \textsc{Ennajih}} %Nom de l'enseignant
+
+% Remplacer "Nom1", "Nom2" par les noms de tes binômes (ex: Ayoub, Imad, Abdellatif...)
+\eleves{Youssef \textsc{Barakat} \\
+        Houssam \textsc{Bahmou} \\ 
+        Mohammed \textsc{Elkouay} } %Nom des élèves
+
+%----------- Initialisation -------------------
+        
+\fairemarges %Afficher les marges
+\fairepagedegarde %Créer la page de garde
+
+
+%------------ Corps du rapport ----------------
+% -------- Remerciements --------
+
+\thispagestyle{empty} % Enlève le numéro de page si tu veux
+\vspace*{3cm}
+
+\begin{center}
+    {\LARGE \textbf{Remerciements}} % Taille et gras
+\end{center}
+
+\addcontentsline{toc}{section}{Remerciements}
+
+
+\vspace{3cm}
+Avant d'entamer les détails de ce rapport, nous tenons à exprimer notre profonde gratitude et nos sincères remerciements à toutes les personnes qui ont contribué, de près ou de loin, à la réalisation et à la réussite de ce projet de fin de matière.
+
+Nos remerciements les plus respectueux s'adressent tout d'abord à notre encadrante, \textbf{Mme. Nouhaila \textsc{Ennajih}}. Nous la remercions chaleureusement pour son suivi rigoureux, ses directives éclairées, sa patience et l'expertise qu'elle a su nous partager tout au long de la conception et du développement de notre plateforme \textbf{PinGallery}. Ses orientations ont été un véritable pilier pour l'aboutissement de ce travail.
+
+Nous tenons également à saluer l'effort collectif, la synergie et la complémentarité de notre équipe. Ce projet est le fruit d'une collaboration acharnée et d'une passion commune entre \textbf{Youssef, Houssam et Mohammed}. Les nuits de travail, les défis techniques surmontés ensemble et notre volonté constante d'atteindre la perfection ont fait de cette aventure une expérience académique et humaine inoubliable.
+
+Enfin, les mots ne sauraient suffire pour exprimer notre reconnaissance infinie envers \textbf{nos chers parents}. Ils sont notre source de motivation inépuisable, notre refuge et notre force. Pour leurs innombrables sacrifices, leur soutien moral et matériel inconditionnel, et leurs prières qui nous accompagnent chaque jour, nous leur dédions ce modeste travail. Que ce rapport soit le témoignage de notre amour et de notre gratitude éternelle.
+
+Merci à tous ceux qui ont cru en nous.
+
+\newpage
+
+\newpage
+% -------- Résumé ------------------------------------%
+
+\thispagestyle{empty} % Enlève le numéro de page si tu veux
+\vspace*{3cm}
+
+\begin{center}
+    {\LARGE \textbf{Résumé}} % Taille et gras
+\end{center}
+
+\addcontentsline{toc}{section}{Résumé}
+
+\vspace{3cm}
+
+Ce travail présente la conception et le développement de « PinGallery », une application web moderne inspirée de la célèbre plateforme Pinterest. L'objectif principal de ce projet est de fournir un espace interactif de partage et de découverte d'images, en mettant l'accent sur l'expérience utilisateur (UX) et la fluidité des interactions. 
+
+Contrairement aux galeries classiques, PinGallery intègre des fonctionnalités avancées basées sur l'intelligence artificielle, notamment la détection de la couleur dominante et l'auto-génération de tags descriptifs via l'API Imagga. Sur le plan technique, l'application s'appuie sur le framework robuste Django (Python) pour la gestion du Backend et des bases de données relationnelles. L'interface utilisateur est entièrement conçue avec Tailwind CSS pour un rendu visuel immersif (Glassmorphism, disposition Masonry), tandis que les interactions en temps réel (système de likes, commentaires, abonnements, notifications dynamiques et gestion des albums de sauvegarde) sont propulsées par des requêtes asynchrones AJAX. 
+
+Les résultats obtenus soulignent une plateforme performante, sécurisée et hautement interactive, illustrant une approche complète du développement Full-Stack adaptée aux exigences du web moderne.
+
+\vspace{0.5cm}
+\textbf{Mots clés:} Django, Tailwind CSS, Intelligence Artificielle, AJAX, Réseau Social, UX/UI.
+\newpage
+% -------- Abstract --------
+
+\thispagestyle{empty} % Enlève le numéro de page si tu veux
+\vspace*{3cm}
+
+\begin{center}
+    {\LARGE \textbf{Abstract}} % Taille et gras
+\end{center}
+
+\addcontentsline{toc}{section}{Abstract}
+
+\vspace{3cm}
+This study presents the design and development of "PinGallery," a modern web application inspired by the popular Pinterest platform. The main objective of this project is to provide an interactive space for image sharing and discovery, with a strong focus on user experience (UX) and seamless interactions.
+
+Unlike traditional galleries, PinGallery integrates advanced features powered by Artificial Intelligence, including dominant color detection and automatic descriptive tag generation using the Imagga API. Technically, the application relies on the robust Django (Python) framework for Backend management and relational databases. The user interface is entirely crafted with Tailwind CSS for an immersive visual rendering (Glassmorphism, Masonry layout), while real-time interactions (likes, comments, follow system, dynamic notifications, and save/album management) are driven by asynchronous AJAX requests.
+
+The results highlight a high-performing, secure, and highly interactive platform, illustrating a comprehensive Full-Stack development approach tailored to the demands of the modern web.
+
+\vspace{1cm}
+\textbf{Key words:} Django, Tailwind CSS, Artificial Intelligence, AJAX, Social Network, UX/UI.
+%------------------ table de matieres  -----------------------%
+\newpage
+\tabledematieres 
+%------------------ Liste des figures  -----------------------%
+\newpage
+\listoffigures
+
+%------------------ Introduction -----------------------%
+\newpage
+\vspace*{3cm}
+
+\begin{center}
+    {\LARGE \textbf{Introduction}} % Taille et gras
+\end{center}
+\vspace*{2cm}
+À l'ère du numérique, le contenu visuel est devenu le principal vecteur de communication et d'inspiration sur le web. Les utilisateurs ne cherchent plus seulement à stocker des images, mais à les organiser, les découvrir et interagir avec des communautés partageant les mêmes centres d'intérêt. C'est dans ce contexte que s'inscrit notre projet de fin de matière, qui vise à concevoir et développer \textbf{PinGallery}, un réseau social de partage d'images fortement inspiré de Pinterest.
+
+Le défi majeur de ce projet ne résidait pas uniquement dans la création d'une simple galerie, mais dans l'implémentation d'une plateforme intelligente, rapide et intuitive. Pour ce faire, nous avons mis en place une architecture robuste utilisant le framework \textbf{Django} en backend, couplé à des interfaces dynamiques stylisées avec \textbf{Tailwind CSS}. De plus, afin d'enrichir l'expérience utilisateur, des solutions d'Intelligence Artificielle ont été intégrées pour l'analyse automatique des images, ainsi que des technologies asynchrones (AJAX) pour garantir des interactions en temps réel sans rechargement de page.
+
+Le présent rapport détaille les différentes étapes de réalisation de ce projet et s'articule autour de quatre chapitres principaux :
+\begin{itemize}
+    \item \textbf{Le premier chapitre} est consacré au contexte général et à la problématique, définissant le cadre du projet et nos objectifs.
+    \item \textbf{Le deuxième chapitre} aborde la conception et la modélisation du système, où nous présenterons l'architecture globale via les diagrammes UML.
+    \item \textbf{Le troisième chapitre} présente la méthodologie adoptée, l'environnement de travail et les choix technologiques qui ont guidé notre développement.
+    \item Enfin, \textbf{le quatrième chapitre} expose la réalisation concrète du projet à travers les interfaces développées et les fonctionnalités implémentées.
+\end{itemize
+
+
+%------------------ Chapitre 1 -----------------------%
+\newpage
+
+\addcontentsline{toc}{section}{Chapitre 1 – Contexte générale}
+
+\vspace*{3cm}
+\begin{center}
+    {\Huge \textbf{Chapitre 1 – Contexte général}}
+\end{center}
+
+\vspace{3cm}
+
+\begin{center}
+    \textbf{Résumé}
+\end{center}
+
+
+\vspace{0.5cm}
+\begin{center}
+
+    \fbox{%
+        \begin{minipage}{0.85\textwidth}
+        
+            \small
+            Ce chapitre dresse le portrait de notre projet de fin de matière. Il met en lumière le contexte actuel du partage de contenu visuel sur le web et définit précisément les défis techniques et ergonomiques qui ont motivé la création de la plateforme PinGallery.
+        \end{minipage}
+    }
+\end{center}
+
+\newpage
+
+\section{Introduction}
+
+Dans le cadre de notre formation à l'École Marocaine des Sciences de l'Ingénieur (EMSI), il nous a été demandé de réaliser un projet de fin de matière mettant en pratique nos compétences en développement Full-Stack. L'évolution rapide du web moderne et l'omniprésence du contenu visuel nous ont naturellement orientés vers la conception d'une plateforme de partage d'images : \textbf{PinGallery}. 
+
+Aujourd'hui, les réseaux sociaux axés sur l'image connaissent un succès fulgurant. Cependant, la création d'un tel système de zéro nécessite une architecture solide capable de gérer un flux important de données multimédias, des interactions en temps réel, et une interface utilisateur fluide et réactive. Ce chapitre vise à planter le décor de notre projet en présentant le contexte, l'analyse de l'existant, ainsi que les besoins nécessaires pour la mise en œuvre de notre solution.
+
+\section{Étude de l'existant}
+Avant d'entamer la conception de notre plateforme, il est primordial d'analyser les solutions existantes sur le marché. Actuellement, le web regorge de plateformes de partage de contenu visuel, telles que Pinterest, Instagram ou des galeries d'images classiques. Bien que ces plateformes offrent des fonctionnalités avancées, elles présentent certaines limites lorsqu'on les observe d'un point de vue spécifique :
+\begin{itemize}
+    \item \textbf{Surcharge cognitive et publicitaire :} De nombreuses plateformes majeures sont devenues trop lourdes, inondées de publicités et de fonctionnalités superflues qui dégradent l'expérience utilisateur et détournent l'attention du contenu principal.
+    \item \textbf{Manque d'automatisation dans les petites structures :} Dans les galeries open-source ou basiques, l'utilisateur doit saisir manuellement chaque tag et catégorie pour référencer une image, ce qui rend l'indexation fastidieuse et sujette aux erreurs.
+    \item \textbf{Manque de fluidité :} Beaucoup d'applications web nécessitent encore des rechargements de page complets pour de simples interactions (likes, commentaires), ce qui casse l'immersion.
+\end{itemize}
+C'est à partir des lacunes de ces systèmes que nous avons défini les défis de notre projet.
+
+\section{Problématique}
+La conception d'une plateforme de partage d'images moderne soulève plusieurs défis techniques et ergonomiques majeurs. Face aux constats dressés lors de l'étude de l'existant, notre problématique s'articule autour des questions suivantes :
+
+\begin{enumerate}
+    \item Comment concevoir une interface immersive et entièrement responsive pour valoriser au mieux le contenu visuel publié par les créateurs ?
+    \item Comment assurer des interactions fluides (système de likes, commentaires, abonnements, notifications dynamiques) sans rechargement continu des pages ?
+    \item Comment automatiser la description et la catégorisation des images uploadées pour faciliter la recherche, sans imposer une charge de travail manuelle à l'utilisateur ?
+\end{enumerate}
+
+\section{Solution proposée}
+Pour répondre à ces problématiques, nous proposons la mise en place de \textbf{PinGallery}, un réseau social de partage d'images interactif, intelligent et épuré. Notre solution se démarque par :
+\begin{itemize}
+    \item \textbf{Une interface immersive :} Basée sur le Glassmorphism et une disposition en cascade de type "Masonry", développée avec Tailwind CSS.
+    \item \textbf{L'intégration de l'Intelligence Artificielle :} Utilisation de l'API Imagga pour analyser automatiquement les images, extraire les couleurs dominantes et générer des tags pertinents dès l'upload.
+    \item \textbf{Des interactions en temps réel :} L'utilisation de requêtes asynchrones (AJAX) couplée à la robustesse du backend Django pour garantir une navigation fluide.
+\end{itemize}
+
+\section{Étude des besoins}
+Pour mener à bien ce projet et structurer notre développement, nous avons recensé l'ensemble des besoins nécessaires, divisés en deux catégories principales :
+
+\subsection{Besoins fonctionnels}
+Ce sont les actions que le système doit impérativement offrir aux utilisateurs :
+\begin{itemize}
+    \item \textbf{Gestion des comptes :} Inscription, authentification sécurisée et paramétrage du profil (modification, gestion de la visibilité publique/privée).
+    \item \textbf{Gestion du contenu visuel :} Ajout d'images avec génération automatique de tags, et création d'albums personnalisés pour la sauvegarde.
+    \item \textbf{Interactions sociales :} Possibilité de liker les publications, d'ajouter des commentaires et de s'abonner à d'autres créateurs.
+    \item \textbf{Système d'information :} Notifications en temps réel pour alerter l'utilisateur de toute nouvelle interaction sur son profil.
+\end{itemize}
+
+\subsection{Besoins non-fonctionnels}
+Ce sont les exigences techniques qui garantissent la qualité et la stabilité de l'application :
+\begin{itemize}
+    \item \textbf{Ergonomie (UX/UI) :} L'interface doit être intuitive, esthétique et s'adapter à toutes les tailles d'écrans (Responsive Design).
+    \item \textbf{Performance :} Le temps de réponse doit être minimisé, particulièrement lors du chargement du flux d'images.
+    \item \textbf{Sécurité :} Protection des données sensibles, sécurisation des mots de passe et prévention contre les failles web classiques via les mécanismes intégrés de Django.
+\end{itemize}
+
+\section{Conclusion}
+En somme, ce premier chapitre a permis de situer notre projet dans son contexte, d'analyser l'existant, et de cerner avec précision les besoins à satisfaire pour la réalisation de PinGallery. Ayant établi ces bases fondamentales, nous aborderons dans le chapitre suivant la phase de conception et de modélisation, où nous traduirons ces besoins en une architecture logicielle claire à l'aide des diagrammes UML.
+
+%------------------ Chapitre 2 -----------------------%
+
+
+\newpage
+
+\addcontentsline{toc}{section}{Chapitre 2 – Conception et Modélisation}
+
+\vspace*{3cm}
+\begin{center}
+    {\Huge \textbf{Chapitre 2 – Conception et Modélisation}}
+\end{center}
+
+\vspace{3cm}
+
+\begin{center}
+    \textbf{Résumé}
+\end{center}
+
+
+\vspace{0.5cm}
+\begin{center}
+
+    \fbox{%
+        \begin{minipage}{0.85\textwidth}
+        
+            \small
+           Ce chapitre est consacré à la phase de conception, une étape charnière qui fait le pont entre l'étude des besoins et l'implémentation technique de la plateforme PinGallery. En nous appuyant sur le langage de modélisation standardisé UML (Unified Modeling Language), nous allons traduire les exigences fonctionnelles en modèles conceptuels clairs et structurés. Nous y présenterons l'architecture globale de notre application à travers différents diagrammes (notamment les cas d'utilisation et les diagrammes de classes/séquences), ce qui permettra d'illustrer les interactions des acteurs avec le système ainsi que la dynamique interne de notre base de données.
+        \end{minipage}
+    }
+\end{center}
+\newpage
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+\section{Diagramme de Cas d'Utilisation}
+
+\subsection{Définition}
+Le diagramme de cas d'utilisation (Use Case Diagram) est le premier modèle élaboré lors de la phase de conception en UML. Il permet de représenter les interactions entre le système et ses utilisateurs (acteurs). Son objectif principal est de cartographier les différentes fonctionnalités offertes par l'application en répondant à la question « Que fait le système de l'extérieur ? » sans pour autant détailler comment il le fait en interne.
+
+\subsection{Diagramme global}
+La figure ci-dessous illustre le diagramme de cas d'utilisation global de la plateforme PinGallery.
+
+\begin{figure}[h!]
+    \centering
+    % Sgherna l-3erd l' 0.65 bach l-toul dyalha i-qedd f' l-page w ma-tnqezch
+    \includegraphics[width=0.65\textwidth]{usecasedj.png} 
+    \caption{Diagramme de cas d'utilisation global de PinGallery}
+    \label{fig:usecase}
+\end{figure}
+
+\subsection{Explication des acteurs et des cas d'utilisation}
+D'après notre modélisation (Figure \ref{fig:usecase}), notre système interagit avec trois acteurs principaux ayant des niveaux d'habilitation différents :
+
+\begin{itemize}
+    \item \textbf{L'Utilisateur non connecté (Actor 1) :} C'est un simple visiteur. Ses actions se limitent à la navigation de base, notamment la recherche de photos et la création d'un compte (S'inscrire) pour bénéficier de toutes les fonctionnalités.
+    
+    \item \textbf{Le Membre :} C'est l'acteur central de la plateforme. Une fois l'authentification réussie (relation d'inclusion \textit{<<include>>} avec presque tous les cas), il accède à un large éventail de fonctionnalités :
+    \begin{itemize}
+        \item \textbf{Gestion des publications :} Il peut publier une photo (ce qui déclenche automatiquement le cas \textit{Extraire Couleur} via notre API externe), ainsi que modifier ou supprimer ses propres publications.
+        \item \textbf{Gestion du profil et des albums :} Il a la possibilité de mettre à jour ses informations, et de gérer ses albums (création, modification, suppression) pour y organiser les publications enregistrées.
+        \item \textbf{Interactions sociales :} Il peut interagir avec le contenu (Aimer/Commenter), s'abonner à d'autres créateurs et enregistrer des publications. Une interaction réussie peut déclencher l'envoi d'une notification (relation d'extension \textit{<<extend>>}) si l'utilisateur cible a activé ses alertes.
+    \end{itemize}
+    
+    \item \textbf{L'Administrateur :} Il possède les droits les plus élevés pour assurer la modération de la plateforme. Ses cas d'utilisation incluent la gestion des utilisateurs, la suppression de contenu inapproprié et la consultation des statistiques globales via un Dashboard dédié.
+\end{itemize}
+
+\section{Diagramme de Séquence}
+
+\subsection{Définition}
+Le diagramme de séquence est un modèle dynamique de l'UML qui représente l'ordre chronologique des échanges de messages entre les différents acteurs et les objets du système pour réaliser un cas d'utilisation précis. Il permet de détailler le comportement interne de l'application et la logique métier derrière une fonctionnalité donnée.
+
+\subsection{Scénario de publication et d'analyse d'image}
+Pour illustrer la dynamique de notre plateforme, nous avons choisi de modéliser le processus le plus technique et innovant de PinGallery : la publication d'une image avec l'intervention de l'Intelligence Artificielle pour l'extraction de données.
+
+\newpage % <--- HADI HIYA LI GHAT-FORCI L-IMAGE T-BQA F' BLASSTHA F' PAGE JDIDA
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{djangoSeq.png}
+    \caption{Diagramme de séquence : Publication d'une image et analyse par l'IA}
+    \label{fig:sequence_publication}
+\end{figure}
+
+\subsection{Description du déroulement}
+Le scénario modélisé dans la Figure \ref{fig:sequence_publication} se déroule selon les étapes chronologiques suivantes :
+Le scénario modélisé dans la Figure \ref{fig:sequence_publication} se déroule selon les étapes chronologiques suivantes :
+
+\begin{enumerate}
+    \item \textbf{Initiation par l'utilisateur :} L'utilisateur sélectionne une image, renseigne les informations associées via l'interface web, puis clique sur le bouton de publication.
+    \item \textbf{Requête au serveur :} L'interface web envoie une requête HTTP de type POST, contenant le fichier multimédia et les données du formulaire, vers le serveur backend Django.
+    \item \textbf{Traitement de l'innovation (API Externe) :} C'est l'étape clé de notre système. Le serveur Django fait appel au « Service d'Extraction » (notre API d'intelligence artificielle). Il lui transmet l'image pour analyse.
+    \item \textbf{Retour de l'IA :} Le service d'extraction analyse le contenu visuel et retourne au serveur les métadonnées générées, notamment la couleur dominante et les tags descriptifs de l'image.
+    \item \textbf{Persistance des données :} Le serveur consolide les informations saisies par l'utilisateur avec les données générées par l'IA, puis demande à la base de données de sauvegarder cette nouvelle entité.
+    \item \textbf{Confirmation et affichage :} Une fois la confirmation de la sauvegarde reçue de la base de données, le serveur Django redirige l'interface web vers le flux d'actualités (Feed). L'interface web met alors à jour l'affichage pour présenter la nouvelle publication à l'utilisateur.
+\end{enumerate}
+
+\section{Diagramme de Classes}
+
+\subsection{Définition}
+Le diagramme de classes est le point central de la modélisation orientée objet en UML. Il décrit la structure statique du système en illustrant les classes, leurs attributs, leurs méthodes et les relations qui les lient. Dans le contexte de notre framework web (Django), ce diagramme représente directement l'architecture de notre base de données relationnelle (les Modèles) et les contraintes d'intégrité de notre plateforme.
+
+\subsection{Modèle de données global}
+La figure suivante présente le diagramme de classes de l'application PinGallery, détaillant les entités qui composent notre système et leurs associations.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.95\textwidth]{djangoClasses.png}
+    \caption{Diagramme de classes global de PinGallery}
+    \label{fig:classes}
+\end{figure}
+
+\subsection{Description des entités et relations}
+Notre modèle de données s'articule autour de plusieurs axes fonctionnels majeurs :
+
+\begin{itemize}
+    \item \textbf{Gestion des Utilisateurs et Social :}
+    \begin{itemize}
+        \item \textbf{Utilisateur :} La classe centrale. Elle hérite des fonctionnalités d'authentification et gère les informations du profil (avatar, bio, couverture).
+        \item \textbf{Abonnement :} Gère les relations de type « Follower/Following » entre les utilisateurs.
+        \item \textbf{Notification :} Stocke les alertes générées par les interactions pour informer l'utilisateur en temps réel.
+    \end{itemize}
+    
+    \item \textbf{Gestion du Contenu Visuel :}
+    \begin{itemize}
+        \item \textbf{Publication :} Représente un post sur la plateforme. Elle contient l'image, le titre, la description et surtout la \textit{couleur\_dominante} extraite par l'API intelligente.
+        \item \textbf{Tag et PublicationTag :} Permettent de catégoriser les publications. La relation de multiplicité (0..*) entre Publication et Tag garantit une indexation optimisée et une recherche précise des images.
+    \end{itemize}
+
+    \item \textbf{Système d'Interactions :}
+    \begin{itemize}
+        \item \textbf{Like et Commentaire :} Ces classes sont liées à la fois à un Utilisateur (l'auteur de l'action) et à une Publication (la cible), permettant de dynamiser l'aspect social du réseau.
+    \end{itemize}
+
+    \item \textbf{Organisation et Sauvegarde :}
+    \begin{itemize}
+        \item \textbf{Album :} Permet à un utilisateur de créer des dossiers thématiques personnels.
+        \item \textbf{Enregistrement :} Fait le pont entre une Publication sauvegardée et l'Album de destination, ce qui permet à une image d'être classée dans plusieurs albums sans duplication de données.
+    \end{itemize}
+\end{itemize}
+
+\section{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+Au cours de ce chapitre, nous avons détaillé la phase de conception de PinGallery. Les diagrammes UML élaborés nous ont permis d'avoir une vision claire des fonctionnalités offertes (cas d'utilisation), de la dynamique d'analyse intelligente (séquence) et de l'architecture de la base de données (classes). Cette modélisation solide constitue le socle sur lequel nous nous appuierons pour entamer la phase de réalisation technique, qui sera abordée en détail dans le chapitre suivant.
+
+
+%------------------ Chapitre 3 -----------------------%
+
+
+\newpage
+
+\addcontentsline{toc}{section}{Chapitre 3 – Méthodologie et développement}
+
+\vspace*{3cm}
+\begin{center}
+    {\Huge \textbf{Chapitre 3 – Méthodologie et développement}}
+\end{center}
+
+\vspace{3cm}
+
+\begin{center}
+    \textbf{Résumé}
+\end{center}
+
+
+\vspace{0.5cm}
+\begin{center}
+
+    \fbox{%
+        \begin{minipage}{0.85\textwidth}
+        
+            \small
+            Ce troisième chapitre est dédié à la présentation de notre environnement de travail et à la justification de nos choix technologiques. Pour mener à bien la réalisation de la plateforme PinGallery, nous avons opté pour un ensemble d'outils modernes, robustes et adaptés au développement Full-Stack et au travail collaboratif. Nous détaillerons ici les technologies employées pour la conception, le développement Frontend et Backend, ainsi que les API externes intégrées.
+        \end{minipage}
+    }
+\end{center}
+
+\newpage
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+% -------------------------------------------------------
+% Remise à zéro des compteurs pour ce chapitre
+% -------------------------------------------------------
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+
+% ============================================================
+\section{Environnement de Développement et Modélisation}
+% ============================================================
+
+\subsection{Outils de développement}
+
+% --- Figure AVANT le texte ---
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}[t]{0.45\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/vscode-removebg-preview.png}
+        \vspace{0.2cm}
+        \\\textbf{Visual Studio Code}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.45\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/wampp.png}
+        \vspace{0.2cm}
+        \\\textbf{WampServer}
+    \end{minipage}
+    \vspace{0.4cm}
+    \caption{Environnement de développement local}
+    \label{fig:env_dev}
+\end{figure}
+
+% --- Explication APRÈS la figure ---
+\begin{itemize}
+    \item \textbf{Visual Studio Code (VS Code) :}
+    \begin{itemize}
+        \item \textit{Définition :} Un éditeur de code source extensible développé par Microsoft.
+        \item \textit{Justification :} Nous l'avons choisi pour sa légèreté, sa rapidité et son vaste écosystème d'extensions (support de Python/Django, Tailwind, et Git intégré) qui a considérablement accéléré notre flux de travail.
+    \end{itemize}
+
+    \item \textbf{WampServer :}
+    \begin{itemize}
+        \item \textit{Définition :} Une plateforme de développement Web sous Windows.
+        \item \textit{Justification :} Il nous a fourni un environnement local complet et facile à configurer pour héberger notre base de données via phpMyAdmin avant le déploiement.
+    \end{itemize}
+\end{itemize}
+
+% -------------------------------------------------------
+\subsection{Modélisation et Gestion de projet}
+% -------------------------------------------------------
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}[t]{0.25\textwidth}
+        \centering
+        \includegraphics[height=1.5cm, keepaspectratio]{logo/ea.jpeg}
+        \vspace{0.2cm}
+        \\\textbf{Enterprise Architect}
+    \end{minipage}
+    \hfill\hfill
+    \begin{minipage}[t]{0.25\textwidth}
+        \centering
+        \includegraphics[height=1.5cm, keepaspectratio]{logo/git.png}
+        \vspace{0.2cm}
+        \\\textbf{Git}
+    \end{minipage}
+    \hfill\hfill
+    \begin{minipage}[t]{0.25\textwidth}
+        \centering
+        \includegraphics[height=1.5cm, keepaspectratio]{logo/github.png}
+        \vspace{0.2cm}
+        \\\textbf{GitHub}
+    \end{minipage}
+    \vspace{0.4cm}
+    \caption{Outils de modélisation et de gestion de version}
+    \label{fig:gestion_projet}
+\end{figure}
+\begin{itemize}
+    \item \textbf{Enterprise Architect :} Utilisé lors de la phase de conception pour élaborer nos diagrammes UML (Cas d'utilisation, Séquence, Classes). Son interface intuitive nous a permis de structurer la logique de l'application avant de coder.
+    \item \textbf{Git et GitHub :}
+    \begin{itemize}
+        \item \textit{Justification :} Le développement de PinGallery étant un effort d'équipe (entre Youssef, Houssam et Mohammed), Git s'est imposé comme une nécessité pour le contrôle de version. GitHub nous a permis de centraliser le code, de fusionner nos différentes branches (features, dashboard) et d'éviter les conflits.
+    \end{itemize}
+\end{itemize}
+
+% ============================================================
+\section{Technologies Frontend : Interface et UX}
+% ============================================================
+
+Pour offrir une expérience utilisateur (UX) optimale, inspirée des réseaux sociaux modernes, nous avons utilisé les technologies suivantes :
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}[b]{0.22\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/html5.jpeg}
+        \vspace{0.2cm}
+        \\\textbf{HTML5}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.22\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/css3.png}
+        \vspace{0.2cm}
+        \\\textbf{CSS3}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.22\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/tailwind.jpeg}
+        \vspace{0.2cm}
+        \\\textbf{Tailwind CSS}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[b]{0.22\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/ajax.png}
+        \vspace{0.2cm}
+        \\\textbf{AJAX}
+    \end{minipage}
+    \vspace{0.4cm}
+    \caption{Technologies Frontend utilisées pour l'interface utilisateur}
+    \label{fig:frontend_tech}
+\end{figure}
+\begin{itemize}
+    \item \textbf{HTML5 et CSS3 :} Les langages de base pour la structuration et la mise en forme des pages web.
+    \item \textbf{Tailwind CSS :}
+    \begin{itemize}
+        \item \textit{Définition :} Un framework CSS \og utility-first \fg{} qui permet de concevoir des interfaces directement dans le HTML.
+        \item \textit{Justification :} Contrairement à Bootstrap, Tailwind nous a offert une liberté totale pour créer un design unique (effet Glassmorphism, disposition en cascade Masonry) sans avoir à écrire des fichiers CSS lourds et difficiles à maintenir.
+    \end{itemize}
+    \item \textbf{AJAX :}
+    \begin{itemize}
+        \item \textit{Définition :} AJAX (Asynchronous JavaScript and XML) est une technique permettant de mettre à jour des parties d'une page web sans la recharger entièrement.
+        \item \textit{Justification :} C'est le c\oe{}ur de notre interactivité. Nous avons utilisé AJAX pour gérer le système de likes, l'ajout de commentaires et les abonnements en temps réel, garantissant ainsi une navigation fluide et ininterrompue pour l'utilisateur.
+    \end{itemize}
+\end{itemize}
+
+% ============================================================
+\section{Technologies Backend et Base de données}
+% ============================================================
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}[t]{0.28\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/python.png}
+        \vspace{0.2cm}
+        \\\textbf{Python}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.28\textwidth}
+        \centering
+        \includegraphics[height=1.5cm, keepaspectratio]{logo/django.jpeg}
+        \vspace{0.2cm}
+        \\\textbf{Django}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.28\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/mysql.jpeg}
+        \vspace{0.2cm}
+        \\\textbf{MySQL}
+    \end{minipage}
+    \vspace{0.4cm}
+    \caption{Technologies Backend et base de données}
+    \label{fig:backend_tech}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Python et Django :}
+    \begin{itemize}
+        \item \textit{Définition :} Django est un framework web de haut niveau écrit en Python, qui encourage le développement rapide et une conception propre et pragmatique.
+        \item \textit{Justification :} Le choix de Django repose sur son architecture MVT (Model-View-Template) très structurée, son ORM (Object-Relational Mapping) puissant qui simplifie les requêtes en base de données, et ses mécanismes de sécurité natifs (protection contre les failles CSRF, XSS et injections SQL).
+    \end{itemize}
+    \item \textbf{MySQL :}
+    \begin{itemize}
+        \item \textit{Définition :} Un système de gestion de bases de données relationnelles (SGBDR).
+        \item \textit{Justification :} Utilisé pour sa fiabilité, ses performances et sa parfaite compatibilité avec l'ORM de Django, nous permettant de stocker et lier efficacement nos entités (Utilisateurs, Publications, Albums).
+    \end{itemize}
+\end{itemize}
+
+% ============================================================
+\section{Intelligence Artificielle et Innovation}
+% ============================================================
+
+\begin{figure}[h!]
+    \centering
+    \begin{minipage}[t]{0.45\textwidth}
+        \centering
+        \includegraphics[height=2cm, keepaspectratio]{logo/imagga.jpeg}
+        \vspace{0.2cm}
+        \\\textbf{API Imagga}
+    \end{minipage}
+    \vspace{0.4cm}
+    \caption{API d'intelligence artificielle utilisée}
+    \label{fig:ia_tech}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{API Imagga :}
+    \begin{itemize}
+        \item \textit{Définition :} Une plateforme d'intelligence artificielle basée sur le Cloud, spécialisée dans la reconnaissance d'images.
+        \item \textit{Justification :} Pour innover et rendre PinGallery \og intelligente \fg{}, nous avons intégré cette API REST. Elle nous permet d'analyser automatiquement chaque photo uploadée par l'utilisateur pour en extraire la palette de couleurs dominantes et générer des tags pertinents, facilitant ainsi la catégorisation sans effort manuel.
+    \end{itemize}
+\end{itemize}
+
+% ============================================================
+\clearpage
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+% ============================================================
+
+En conclusion, l'écosystème technologique choisi repose sur une combinaison d'outils performants : Django pour un backend solide, Tailwind et AJAX pour une interface réactive, et Imagga pour la touche d'intelligence artificielle. Cet environnement nous a fourni toutes les clés nécessaires pour entamer la phase finale de notre projet : la réalisation et l'implémentation, que nous exposerons dans le dernier chapitre.
+
+%------------------ Chapitre 4 -----------------------%
+
+\newpage
+
+\input{new_chapter}
+
+% -------- Conclusion Générale --------
+
+\newpage
+
+\vspace*{3cm}
+
+\begin{center}
+    {\LARGE \textbf{Conclusion Générale}}
+\end{center}
+
+\addcontentsline{toc}{section}{Conclusion Générale}
+
+\vspace{3cm}
+
+Ce projet nous a permis de mettre en pratique les connaissances acquises durant notre formation, notamment en développement web, en conception logicielle et en gestion de projet. La réalisation de PinGallery a été une occasion de concevoir une application moderne, interactive et adaptée aux besoins des utilisateurs.
+
+La plateforme développée constitue une solution complète permettant le partage, l'organisation et la recherche d'images. Elle met également en avant l'intérêt de l'intelligence artificielle dans l'automatisation de certaines tâches, notamment la génération de tags et l'extraction de couleurs dominantes.
+
+Enfin, ce travail ouvre la voie à plusieurs perspectives, telles que l'amélioration du moteur de recommandation, l'ajout d'une application mobile, et le renforcement des performances de traitement des images.
+
+% --------------- Références ----------------------------
+
+\newpage
+
+\vspace*{3cm}
+
+\begin{center}
+    {\LARGE \textbf{Références}}
+\end{center}
+
+\addcontentsline{toc}{section}{Références}
+
+\vspace{3cm}
+
+\begin{itemize}
+    \item Documentation officielle Django.
+    \item Documentation officielle Python.
+    \item Documentation officielle Tailwind CSS.
+    \item Documentation officielle MySQL.
+    \item Documentation officielle Imagga API.
+\end{itemize}
+
+\end{document}

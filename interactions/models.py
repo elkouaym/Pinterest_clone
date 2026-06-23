@@ -3,7 +3,7 @@ from django.conf import settings
 
 
 # 1. Abonnement (Followers / Following)
-class Abonnement(models.Model):
+class Abonnement(models.Model): 
     suiveur = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

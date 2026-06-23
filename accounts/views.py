@@ -37,7 +37,7 @@ def login_view(request):
     login_error = None   # Message d'erreur précis
 
     if request.method == 'POST':
-        username_saisi = request.POST.get('username', '').strip()
+        username_saisi = request.POST.get('username', '').strip() 
         password_saisi = request.POST.get('password', '')
 
         # 1. Vérifier si le username existe
@@ -81,7 +81,7 @@ def logout_view(request):
 
 def profil_view(request, username):
     profil_user = get_object_or_404(User, username=username)
-    # Créer un profil s'il n'existe pas encore
+  
     profil, created = Profil.objects.get_or_create(utilisateur=profil_user)
 
     # Import ici pour éviter les imports circulaires
@@ -174,4 +174,4 @@ def retirer_de_album(request, album_pk, post_pk):
             publication=publication,
             album=album
         ).delete()
-    return redirect('album_detail', pk=album_pk)
+    return vc('album_detail', pk=album_pk)

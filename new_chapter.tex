@@ -1,0 +1,164 @@
+% ===========%------------------ Chapitre 4 -----------------------%
+
+\newpage
+
+\addcontentsline{toc}{section}{Chapitre 4 - Réalisation}
+
+\vspace*{3cm}
+\begin{center}
+    {\Huge \textbf{Chapitre 4 - Réalisation}}
+\end{center}
+
+\vspace{3cm}
+
+\begin{center}
+    \textbf{Résumé}
+\end{center}
+
+\vspace{0.5cm}
+
+\begin{center}
+    \fbox{
+        \begin{minipage}{0.8\textwidth}
+            Ce chapitre présente les résultats concrets de la réalisation de la plateforme \textbf{PinGallery}. À travers une série de captures d'écran, nous illustrons le parcours utilisateur complet au sein du système, de l'authentification initiale jusqu'aux outils d'administration avancés. La navigation a été conçue pour être logique et fluide, garantissant une expérience utilisateur optimale et une démonstration claire des fonctionnalités implémentées.
+        \end{minipage}
+    }
+\end{center}
+
+\newpage
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+La phase de réalisation représente la concrétisation de tout le travail de conception et de modélisation effectué dans les chapitres précédents. Dans cette section, nous présentons les interfaces utilisateur développées pour la plateforme \textbf{PinGallery}, en illustrant chaque fonctionnalité par des captures d'écran réelles de l'application en cours d'exécution.
+
+L'application est développée avec le framework \textbf{Django} (Python) pour le backend, \textbf{Tailwind CSS} pour le design des interfaces, et \textbf{AJAX} pour les interactions dynamiques. Elle est déployée localement sous \textbf{XAMPP} avec une base de données \textbf{MySQL}.
+
+% ============================================================
+\section{Interfaces d'Authentification}
+% ============================================================
+
+\subsection{Page d'Accueil (Mode Visiteur)}
+
+\insererfigure{images/ui_03.png}{7cm}{Interface vitrine pour les utilisateurs non connectés}{accueil}
+
+La Figure \ref{accueil} représente l'interface de bienvenue. Un visiteur non authentifié peut déjà apercevoir la richesse visuelle de la plateforme. Les appels à l'action (CTA) sont clairs : le bouton « Se connecter » et le lien « Créer un compte » dirigent l'utilisateur vers les formulaires correspondants.
+
+\subsection{Connexion et Sécurité}
+
+\insererfigure{images/ui_09.png}{7cm}{Formulaire de connexion moderne et sécurisé}{login}
+
+L'interface de connexion (Figure \ref{login}) utilise un design épuré. Lors de la saisie des identifiants, le système vérifie les informations en temps réel via le moteur d'authentification de Django. En cas de déconnexion réussie, une notification contextuelle de type "Toast" apparaît pour confirmer l'action (Figure \ref{logout_alert}).
+
+\insererfigure{images/ui_10.png}{7cm}{Alerte de confirmation après déconnexion}{logout_alert}
+
+\subsection{Gestion des Erreurs et Validation}
+
+Pour garantir l'intégrité des données, nous avons implémenté des validations robustes.
+
+\insererfigure{images/erreur_formulaire.png}{7cm}{Indication visuelle des champs requis}{error_val}
+
+La Figure \ref{error_val} montre la réaction du système lorsqu'un champ obligatoire est omis. Si les identifiants sont incorrects, une alerte spécifique est affichée en haut du formulaire pour guider l'utilisateur (Figure \ref{error_cred}).
+
+\insererfigure{images/erreur_formulaire1.png}{7cm}{Message d'erreur pour identifiants invalides}{error_cred}
+
+\subsection{Inscription des Membres}
+
+\insererfigure{images/ui_11.png}{7cm}{Interface de création de compte membre}{register}
+
+Le formulaire d'inscription (Figure \ref{register}) permet aux nouveaux utilisateurs de rejoindre la communauté. Ils peuvent immédiatement définir leur identité numérique en téléversant une photo de profil et en saisissant une biographie facultative.
+
+% ============================================================
+\section{Exploration et Interaction Sociale}
+% ============================================================
+
+\subsection{Fil d'Actualité Dynamique}
+
+\insererfigure{images/ui_12.png}{7cm}{Fil d'actualité pour un utilisateur authentifié}{feed_auth}
+
+Une fois connecté (Figure \ref{feed_auth}), l'utilisateur accède à un tableau de bord interactif. Le survol d'une image déclenche l'apparition de boutons d'action rapide gérés par AJAX, permettant d'interagir sans recharger la page (Figure \ref{hover_effect}).
+
+\insererfigure{images/ui_02.png}{7cm}{Effet de survol (Hover) avec boutons d'action asynchrones}{hover_effect}
+
+\subsection{Moteur de Recherche et Filtrage}
+
+La plateforme intègre un moteur de recherche puissant permettant de filtrer les publications par mots-clés ou par étiquettes sémantiques.
+
+\insererfigure{images/ui_01.png}{7cm}{Résultats de recherche dynamique pour le terme « Vert »}{search_term}
+
+\insererfigure{images/ui_05.png}{7cm}{Filtrage par Tag thématique (#Basketball)}{search_tag}
+
+Les Figures \ref{search_term} et \ref{search_tag} illustrent la réactivité de l'interface qui réorganise instantanément la grille Masonry selon les critères de recherche.
+
+\subsection{Détail d'une Publication et Engagement}
+
+En cliquant sur une image, l'utilisateur accède à une vue immersive regroupant toutes les métadonnées.
+
+\insererfigure{images/ui_04.png}{7cm}{Vue détaillée d'une publication}{pin_detail}
+
+L'interface de détail (Figure \ref{pin_detail}) permet de consulter les informations de l'auteur et les tags. L'engagement social est favorisé par un système de commentaires dynamiques (Figure \ref{comments}).
+
+\insererfigure{images/ui_21.png}{7cm}{Section des commentaires avec mise à jour AJAX}{comments}
+
+\subsection{Sauvegarde et Organisation en Albums}
+
+Un aspect central de \textbf{PinGallery} est l'organisation des contenus. Un utilisateur peut enregistrer une photo dans ses favoris ou l'ajouter à un album spécifique via une fenêtre modale intuitive (Figure \ref{save_modal}).
+
+\insererfigure{images/ui_15.png}{7cm}{Interface modale pour l'enregistrement dans un album}{save_modal}
+
+% ============================================================
+\section{Espace Personnel et Communautaire}
+% ============================================================
+
+\subsection{Profil de l'Utilisateur}
+
+\insererfigure{images/ui_19.png}{7cm}{Vue globale du profil personnel}{my_profile}
+
+Le profil (Figure \ref{my_profile}) centralise toutes les activités de l'utilisateur : ses publications, ses albums et ses enregistrements favoris (Figure \ref{saved_pins}).
+
+\insererfigure{images/ui_16.png}{7cm}{Onglet des publications enregistrées}{saved_pins}
+
+\subsection{Interactions entre Membres}
+
+L'aspect social est renforcé par la possibilité de visiter les profils des autres membres et de s'y abonner pour suivre leurs futures publications.
+
+\insererfigure{images/ui_14.png}{7cm}{Profil d'un membre tiers avec état « Abonné »}{other_profile}
+
+Lorsqu'un utilisateur consulte sa liste d'abonnés, une interaction au survol permet d'afficher des détails supplémentaires de manière fluide (Figure \ref{follow_hover}).
+
+\insererfigure{images/ui_07.png}{7cm}{Interaction lors de la consultation des abonnés}{follow_hover}
+
+\subsection{Système de Notifications}
+
+Pour maintenir un engagement constant, un système de notifications alerte l'utilisateur en temps réel des interactions sur ses contenus.
+
+\insererfigure{images/ui_27.png}{7cm}{Menu déroulant des notifications récentes}{notifications}
+
+La Figure \ref{notifications} montre le menu contextuel accessible depuis la barre de navigation, offrant un aperçu rapide des activités communautaires récentes.
+
+% ============================================================
+\section{Administration et Monitoring}
+% ============================================================
+
+Le back-office offre aux administrateurs une vue d'ensemble et des outils de modération puissants.
+
+\subsection{Tableau de Bord Analytique (KPIs)}
+
+\insererfigure{images/ui_33.png}{9cm}{Interface d'analyse avec graphiques de performance}{admin_dash}
+
+L'administrateur dispose de graphiques interactifs (Figure \ref{admin_dash}) illustrant les métriques clés : nombre de publications, taux d'engagement et distribution des tags.
+
+\subsection{Gestion Centralisée des Membres}
+
+\insererfigure{images/ui_37.png}{9cm}{Interface de gestion des utilisateurs et des rôles}{admin_users}
+
+La Figure \ref{admin_users} présente la table de gestion, permettant de modérer les comptes ou d'ajuster les privilèges d'accès (Super-Admin) en toute simplicité.
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+La réalisation de \textbf{PinGallery} a permis de mettre en place une plateforme robuste et esthétique, répondant aux exigences fixées lors de la phase d'analyse. L'utilisation de technologies modernes comme \textbf{Django} et \textbf{AJAX} a permis d'offrir une expérience fluide, proche des standards actuels du web. Ce chapitre a illustré la concrétisation technique du projet, confirmant que l'ensemble des fonctionnalités critiques a été déployé avec succès.
