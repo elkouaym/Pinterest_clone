@@ -140,6 +140,17 @@
         </div>
     </div>
 
+    <!-- Consentement -->
+    <div class="mt-2 mb-4">
+        <label for="id_consentement" class="flex items-start gap-2 text-sm text-gray-900">
+            <input type="checkbox" name="consentement" id="id_consentement" class="mt-1" required>
+            <span>J'ai 16 ans ou plus et j'accepte les
+                <a href="{% url 'legal' 'conditions' %}" target="_blank" class="underline">conditions d'utilisation</a>
+                et la <a href="{% url 'legal' 'confidentialite' %}" target="_blank" class="underline">politique de confidentialité</a>.</span>
+        </label>
+        {% for error in form.consentement.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+    </div>
+
     <!-- Submit Button & Footer -->
     <div class="border-t border-gray-100 pt-6 mt-2">
         <div class="flex gap-4">

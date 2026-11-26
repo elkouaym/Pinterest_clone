@@ -150,7 +150,7 @@
                             <div class="flex items-center gap-2.5">
                                 <div class="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0 shadow-sm">
                                     {% if notif.expediteur and notif.expediteur.profil.avatar %}
-                                        <img src="{{ notif.expediteur.profil.avatar.url }}"
+                                        <img src="{{ notif.expediteur.profil.avatar.url }}" alt="Avatar de {{ notif.expediteur.username }}"
                                              alt="{{ notif.expediteur.username }}"
                                              class="w-full h-full object-cover">
                                     {% else %}

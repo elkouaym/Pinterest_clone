@@ -1,0 +1,14 @@
+{% extends 'gallery/base.html' %}
+{% block title %}{{ page.titre }} — PinGallery{% endblock %}
+{% block content %}
+<article class="max-w-3xl mx-auto bg-white rounded-2xl p-8 text-gray-900">
+    <h1 class="text-3xl font-black mb-2">{{ page.titre }}</h1>
+    <p class="text-sm text-gray-700 mb-8">Dernière mise à jour : {{ maj }}</p>
+    {% for titre, texte in page.sections %}
+    <section class="mb-6">
+        <h2 class="text-xl font-bold mb-2">{{ titre }}</h2>
+        <p class="leading-relaxed">{{ texte }}</p>
+    </section>
+    {% endfor %}
+</article>
+{% endblock %}

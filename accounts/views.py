@@ -175,3 +175,36 @@ def retirer_de_album(request, album_pk, post_pk):
             album=album
         ).delete()
     return vc('album_detail', pk=album_pk)
+
+
+# ── Pages légales & suppression de compte ───────────────────────────
+from django.http import Http404
+from django.contrib.auth import logout as _logout
+from django.contrib.auth.decorators import login_required as _login_required
+from django.views.decorators.http import require_POST
+from .legal import PAGES, EDITEUR
+
+
+def legal_view(request, page):
+    if page not in PAGES:
+        raise Http404
+    return render(request, 'legal/page.html', {'page': PAGES[page], 'maj': EDITEUR['maj']})
+
+
+@_login_required
+@require_POST
+def supprimer_compte(request):
+    """Suppression définitive du compte et de toutes les données liées (CASCADE)."""
+    user = request.user
+    if request.POST.get('confirmation') != user.username:
+        messages.error(request, "Tapez exactement votre nom d'utilisateur pour confirmer la suppression.")
+        return redirect('profil', username=user.username)
+    profil = getattr(user, 'profil', None)
+    if profil:
+        for f in (profil.avatar, profil.couverture):
+            if f:
+                f.delete(save=False)
+    _logout(request)
+    user.delete()
+    messages.success(request, "Votre compte et toutes vos données ont été supprimés.")
+    return redirect('accueil')

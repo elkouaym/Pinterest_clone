@@ -76,7 +76,7 @@
                             <a href="{% url 'profil' liker.username %}" class="flex items-center gap-3 group/liker-link pointer-events-auto">
                                 <div class="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-white shadow-sm aspect-square group-hover/liker-link:scale-110 transition-transform duration-300">
                                     {% if liker.profil.avatar %}
-                                        <img src="{{ liker.profil.avatar.url }}" class="w-full h-full object-cover">
+                                        <img src="{{ liker.profil.avatar.url }}" alt="Avatar de {{ liker.username }}" class="w-full h-full object-cover">
                                     {% else %}
                                         <div class="w-full h-full flex items-center justify-center text-indigo-500 text-[11px] font-black">{{ liker.username|first|upper }}</div>
                                     {% endif %}

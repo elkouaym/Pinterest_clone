@@ -21,6 +21,11 @@ class RegisterForm(UserCreationForm):
         widget=forms.Textarea(attrs={'rows': 3})
     )
 
+    consentement = forms.BooleanField(
+        required=True,
+        error_messages={'required': "Vous devez avoir 16 ans ou plus et accepter les conditions d'utilisation et la politique de confidentialité."},
+    )
+
     class Meta:
         model = User
         fields = ['username', 'email', 'password1', 'password2', 'avatar', 'bio']

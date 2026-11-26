@@ -12,7 +12,7 @@ from gallery.views import (
 )
 
 # Accounts views
-from accounts.views import register_view, login_view, logout_view, profil_view,retirer_de_album,retirer_enregistrement
+from accounts.views import register_view, login_view, logout_view, profil_view,retirer_de_album,retirer_enregistrement, legal_view, supprimer_compte
 
 # Interactions views
 from interactions.views import (
@@ -32,6 +32,10 @@ urlpatterns = [
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('register/', register_view, name='register'),
+
+    # --- Légal & données personnelles ---
+    path('legal/<str:page>/', legal_view, name='legal'),
+    path('compte/supprimer/', supprimer_compte, name='supprimer_compte'),
 
     # --- Profil ---
     path('profil/<str:username>/', profil_view, name='profil'),
